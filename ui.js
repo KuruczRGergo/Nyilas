@@ -1,4 +1,6 @@
 let quiet=false,still=false,ac;
+const embedded=window.frameElement?.id==='gardenGame';
+if(embedded){ac=parent.gardenAudio.context();document.body.style.padding='5px 0 6px'}
 try{quiet=localStorage.quiet==='1';still=localStorage.still==='1'}catch{}
 function prefs(){
  document.body.classList.toggle('still',still);
@@ -26,7 +28,7 @@ const status=document.getElementById('offline');status.textContent='Előkészít
 try{
 await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
 await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
-const cache=await caches.open('nyilas-v14');
+const cache=await caches.open('nyilas-v15');
 if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','ui.js','kert.mp3'].map(f=>cache.match(f)))).every(Boolean))throw Error();
 status.textContent='✓ Offline is játszható'
 }catch{status.textContent='Az offline mentés nem ellenőrizhető. Nyisd meg újra internetkapcsolattal.'}
@@ -61,6 +63,23 @@ function celebrate(title,subtitle){
 })();
 
 (()=>{
+ if(embedded){
+  const audio=parent.gardenAudio;
+  const note=document.createElement('button');note.id='tune';note.textContent='♫';
+  document.querySelector('header').append(note);
+  function refresh(){
+   const on=audio.on();note.setAttribute('aria-pressed',String(on));
+   note.setAttribute('aria-label',on?'Zene kikapcsolása':'Zene bekapcsolása');
+   quiet=audio.muted()
+  }
+  refresh();
+  note.onclick=()=>{audio.change(!audio.on());refresh()};
+  for(const event of ['touchend','pointerup','click','keydown'])document.addEventListener(event,e=>{
+   if(!e.target.closest('#tune'))audio.begin()
+  },true);
+  document.querySelector('header a').onclick=e=>{e.preventDefault();parent.closeGardenGame()};
+  return
+ }
  let enabled=true,volume=28,buffer,source,gain,started=0,offset=0,pending,unlocked=false;
  try{
   enabled=localStorage.gardenMusic!=='off';
@@ -98,7 +117,14 @@ function celebrate(title,subtitle){
   gain.gain.setTargetAtTime(volume/140,ac.currentTime,.12)
  }
  function unlock(){
-  try{ac??=new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{});unlocked=true}catch{}
+  try{
+   ac??=new AudioContext();
+   if(ac.state!=='running')ac.resume().then(()=>{if(ac.state==='running'&&!source)play()}).catch(()=>{});
+   if(!unlocked){
+    const primer=ac.createBufferSource();primer.buffer=ac.createBuffer(1,1,ac.sampleRate);primer.connect(ac.destination);primer.start();
+   }
+   unlocked=true
+  }catch{}
  }
  function change(on){
   enabled=on;
@@ -115,12 +141,41 @@ function celebrate(title,subtitle){
   note.onclick=()=>change(!enabled||quiet||!volume)
  }
  render();
- document.addEventListener('click',e=>{
-  if(e.target.closest('a')||e.target===note)return;
-  if(!quiet&&enabled&&volume)unlock();
-  if(!source||quiet)play()
- });
+
+ function begin(){
+  if(!quiet&&enabled&&volume){unlock();if(!source)play()}
+ }
+ for(const event of ['touchend','pointerup','click','keydown'])document.addEventListener(event,e=>{
+  if(!e.target.closest('#sound,#tune,#music,#volume'))begin()
+ },true);
+ document.querySelector('#sound')?.addEventListener('click',()=>{if(quiet)stop();else begin()});
  window.addEventListener('pagehide',stop);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else play()});
- window.addEventListener('pageshow',play)
+ function resume(){if(unlocked)begin()}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else resume()});
+ window.addEventListener('pageshow',resume);
+ if(!toggle)return;
+ window.gardenAudio={begin,change,context:()=>ac,on:()=>!!(enabled&&!quiet&&volume),muted:()=>quiet};
+ const menu=document.querySelector('#screen');
+ const links=[...menu.querySelectorAll('a')];
+ function route(){
+  const link=links.find(a=>'#'+a.getAttribute('href').split('.')[0]===location.hash);
+  let frame=document.querySelector('#gardenGame');
+  if(!link){frame?.remove();menu.inert=false;menu.style.visibility='';return}
+  if(frame?.src===link.href)return;
+  frame?.remove();
+  frame=document.createElement('iframe');frame.id='gardenGame';frame.title=link.getAttribute('aria-label');
+  frame.allow='autoplay';frame.src=link.href;
+  frame.style.cssText='position:absolute;top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;z-index:3;background:#254a35';
+  menu.inert=true;menu.style.visibility='hidden';document.body.append(frame)
+ }
+ window.closeGardenGame=()=>{
+  if(history.state?.garden)history.back();
+  else{history.replaceState(null,'',location.pathname+location.search);route()}
+ };
+ for(const a of links)a.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();begin();
+  history.pushState({garden:true},'','#'+a.getAttribute('href').split('.')[0]);route()
+ });
+ window.addEventListener('popstate',route);route()
 })();
