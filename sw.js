@@ -1,4 +1,4 @@
-const name='nyilas-v7',files=['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','ui.js'];
+const name='nyilas-v8',files=['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','ui.js'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name);
  await c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})));

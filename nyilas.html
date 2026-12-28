@@ -44,7 +44,7 @@ button:active{transform:scale(.95)}
 <style>#b.big{overflow:auto;max-height:60vh}#b.big svg{width:200%;max-height:none}.g{padding:10px 14px;font-size:17px}</style><link rel="manifest" href="app.webmanifest"><style>main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}nav a{padding:11px 3px!important;font-size:16px!important}button{min-height:44px}#b button{min-height:0}</style><link rel="stylesheet" href="kert.css"></head>
 <body class="nyilas">
 <main>
-<header><a href="index.html" aria-label="Főmenü"></a></header>
+<header><a href="index.html" aria-label="Főmenü"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M1 11 12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1z"/></svg></a><strong>Nyilas</strong></header>
 <div id="info"><span id="lv"></span><span id="h"></span></div>
 <div id="b"></div>
 <p id="msg" aria-live="polite"></p>
@@ -69,12 +69,12 @@ function make(){
  })
 }
 function hearts(){$('h').textContent='❤️'.repeat(lives)+'🤍'.repeat(3-lives)}
-const count=()=>$('lv').textContent=level+'. pálya, '+left+' nyíl';
+const count=()=>$('lv').textContent=level+'. pálya · '+left+' nyíl';
 const path=p=>'M'+p.map(q=>(q[0]+.5)+' '+(q[1]+.5)).join('L');
 let later,saved;
 function persist(){try{localStorage.setItem('arrows2',JSON.stringify({level,W,H,A,saved,occ,lives,left}))}catch{}}
 function start(same){
- clearTimeout(later);
+ clearTimeout(later);$('b').classList.remove('big');$('zoom').textContent='2×';$('b').scrollTop=0;$('b').scrollLeft=0;
  if(same==="resume"){}else if(same===true)occ=saved.slice();else{make();saved=occ.slice()}
  if(same!=="resume"){lives=3;left=A.length}persist();hearts();count();
  $('msg').textContent='Melyik nyíl előtt szabad az út?';$('go').textContent='Újrakezdem';
@@ -98,7 +98,13 @@ function tap(ev){
  }
  a.cells.forEach(i=>occ[i]=null);left--;persist();count();out(a,e);
  $('msg').textContent='Szép!';
- if(!left){$('msg').textContent='Ügyes! Kiürítetted a táblát. 🎉';win();level++;try{localStorage.setItem('szint',level)}catch(x){}$('go').textContent='Következő pálya';}
+ if(!left){
+ level++;
+ try{localStorage.setItem('szint',level)}catch{}
+ $('msg').textContent='Indul a következő pálya…';
+ later=setTimeout(()=>{start();window.scrollTo(0,0)},2000);
+ celebrate('Szép volt!',level+'. pálya következik')
+ }
 }
 function out(a,e){
  const[l,h]=e.children,[x,y]=a.c.at(-1),[dx,dy]=D[a.d],far=W+H,len=a.c.length-1;
@@ -108,9 +114,10 @@ function out(a,e){
   k<far?requestAnimationFrame(f):e.remove()})
 }
 $('tip').onclick=()=>{if(!lives)return;const i=A.findIndex(a=>occ[a.cells[0]]!=null&&A[occ[a.cells[0]]]==a&&free(a));if(i>=0)$('a'+i).classList.add('tip')};
-$('go').onclick=()=>{if(!left||left===A.length||confirm("Újrakezded ezt a pályát?"))start(left>0)};
+$('go').onclick=()=>{if(!left)return;if(left===A.length||confirm("Újrakezded ezt a pályát?"))start(left>0)};
 let old;
 try{old=JSON.parse(localStorage.arrows2)}catch{}
+if(old&&old.level===level&&old.left===0)level++;
 if(old&&old.level===level&&old.left){({W,H,A,saved,occ,lives,left}=old);start(lives?'resume':true)}else start();
 $('zoom').onclick=()=>{const big=$('b').classList.toggle('big');$('zoom').textContent=big?'1×':'2×'};
 </script><p id="offline"></p><script src="ui.js"></script></body></html>

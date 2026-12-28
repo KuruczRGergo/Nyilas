@@ -52,7 +52,7 @@ button:active{transform:scale(.95)}
 <link rel="manifest" href="app.webmanifest"><style>main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}nav a{padding:11px 3px!important;font-size:16px!important}button{min-height:44px}#b button{min-height:0}</style><link rel="stylesheet" href="kert.css"></head>
 <body class="sudoku">
 <main>
-<header><a href="index.html" aria-label="Főmenü"></a></header>
+<header><a href="index.html" aria-label="Főmenü"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M1 11 12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1z"/></svg></a><strong>Sudoku</strong></header>
 <div id="b"></div>
 <p id="msg" aria-live="polite"></p>
 <div id="n"></div>
@@ -77,7 +77,10 @@ function draw(){
   e.className=[S.fix[i]?'fix':'',i%9==2||i%9==5?'r':'',(i/9|0)==2||(i/9|0)==5?'d':'',v&&v!=S.s[i]?'err':i==sel?'sel':sel>=0&&v&&v==S.g[sel]?'same':''].join(' ')});
  [...$('lv').children].forEach((e,i)=>e.className=i==S.lv?'on':'');
  $('msg').textContent=S.g.every((v,i)=>v==S.s[i])?'Ügyes, megoldottad! 🎉':S.g.some((v,i)=>v&&v!=S.s[i])?'A piros szám nem jó oda.':'Koppints egy üres mezőre, majd egy számra.'}
-function put(v){if(sel<0||S.fix[sel])return;S.g[sel]=v;save();draw();if(S.g.every((v,i)=>v===S.s[i]))win()}
+function put(v){if(sel<0||S.fix[sel])return;S.g[sel]=v;save();draw();if(S.g.every((v,i)=>v===S.s[i])){
+ setTimeout(()=>{S=make(S.lv);sel=-1;save();draw();window.scrollTo(0,0)},2000);
+ celebrate("Megoldottad!","Új sudoku következik")
+ }}
 function btn(p,t,f){const e=document.createElement('button');e.textContent=t;e.onclick=f;$(p).append(e)}
 for(let i=0;i<81;i++)btn('b','',()=>{sel=i;draw()});
 for(let v=1;v<10;v++)btn('n',v,()=>put(v));
@@ -89,5 +92,5 @@ L.forEach(([t],i)=>btn('lv',t,()=>{
 btn('n','💡',()=>{if(sel<0||S.fix[sel]){$('msg').textContent='Előbb jelölj ki egy üres mezőt.';return}put(S.s[sel])});
 $('n').lastChild.style.gridColumn='span 5';$('n').lastChild.textContent='Tipp';
 try{S=JSON.parse(localStorage.getItem('sudoku'))}catch(e){}
-S=S||make(0);save();draw();
+S=S||make(0);if(S.g.every((v,i)=>v===S.s[i]))S=make(S.lv);save();draw();
 </script><p id="offline"></p><script src="ui.js"></script></body></html>

@@ -26,8 +26,19 @@ const status=document.getElementById('offline');status.textContent='Előkészít
 try{
 await navigator.serviceWorker.register('./sw.js');
 await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
-const cache=await caches.open('nyilas-v7');
+const cache=await caches.open('nyilas-v8');
 if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','ui.js'].map(f=>cache.match(f)))).every(Boolean))throw Error();
 status.textContent='✓ Offline is játszható'
 }catch{status.textContent='Az offline mentés nem ellenőrizhető. Nyisd meg újra internetkapcsolattal.'}
 })();
+function celebrate(title,subtitle){
+ const overlay=document.createElement('div');
+ overlay.className='victory';overlay.setAttribute('role','status');
+ overlay.innerHTML='<section><b>★ ★ ★</b><strong></strong><span></span></section>';
+ overlay.querySelector('strong').textContent=title;
+ overlay.querySelector('span').textContent=subtitle;
+ document.body.append(overlay);
+ document.querySelector('main').inert=true;
+ setTimeout(()=>{overlay.remove();document.querySelector('main').inert=false},2000);
+ win()
+}

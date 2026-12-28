@@ -50,3 +50,16 @@ body:not(.home){background:linear-gradient(#0000 65%,#08280877),url(garden.png) 
 #h{white-space:nowrap;min-width:4.5em}
 .new{text-shadow:0 2px 3px #000}
 @media(orientation:landscape) and (max-height:600px){.nyilas main{max-width:640px}header{width:240px;margin:auto}.nyilas #b.big svg{height:auto;max-height:none}}
+body:not(.home) main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
+body:not(.home) header{width:96%;height:52px;aspect-ratio:auto;background:none;display:flex;align-items:center;justify-content:center;margin:auto}
+header strong,header a{color:white;background:linear-gradient(var(--top),var(--mid) 50%,var(--low));border:2px solid #fff4ce;box-shadow:0 3px var(--low),0 5px 7px #23170077,inset 0 2px 3px #ffffff80}
+header strong{padding:4px 25px 6px;border-radius:26px;font-size:26px;font-weight:900;text-shadow:0 2px 2px #32132dad}
+header a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;top:2px;left:2px}
+header a svg{width:26px;filter:drop-shadow(0 2px 1px #0005)}
+.nyilas #info{margin:7px auto 10px;padding:4px 14px;gap:12px}
+.nyilas #b:not(.big){max-width:clamp(290px,calc((100dvh - 232px)*.77),95%)}
+.nyilas #msg{margin:10px auto 6px;font-size:15px}
+body:not(.home) #offline{padding-bottom:max(55px,env(safe-area-inset-bottom))}
+.victory{position:fixed;inset:0;display:grid;place-items:center;z-index:8;background:#102e2944}
+.victory section{display:grid;gap:8px;background:linear-gradient(#fff9e6,#ffe1ae);padding:20px;border:4px solid #ffbc50;box-shadow:0 5px #995220,0 12px 40px #27201066;border-radius:28px;color:#31233a;font-size:17px;font-weight:700}
+.victory strong{font-size:24px}.victory b{font-size:32px;color:#ffaf00;text-shadow:0 2px #a45408}
