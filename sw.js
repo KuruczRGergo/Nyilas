@@ -1,6 +1,6 @@
 // Internet nélkül a mentett változatot adja, internettel a frisset.
-const C='jatek-v3';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['index.html','nyilas.html','sudoku.html','icon.png'])))});
+const C='jatek-v4';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('fetch',e=>{
  if(e.request.mode!=='navigate')return;
