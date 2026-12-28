@@ -69,10 +69,11 @@ function build(){
 function hearts(){$('h').textContent='❤️'.repeat(lives)+'🤍'.repeat(3-lives)}
 const count=()=>$('lv').textContent=level+'. pálya, '+left+' nyíl';
 const path=p=>'M'+p.map(q=>(q[0]+.5)+' '+(q[1]+.5)).join('L');
-let later;
-function start(){
+let later,saved;
+function start(same){
  clearTimeout(later);
- make();lives=3;left=A.length;hearts();count();
+ if(same===true)occ=saved.slice();else{make();saved=occ.slice()}
+ lives=3;left=A.length;hearts();count();
  $('msg').textContent='Koppints arra a nyílra, amelyik előtt szabad az út!';$('go').textContent='Újrakezdem';
  $('b').innerHTML=`<svg><g id="r">`+A.map((a,i)=>{const[x,y]=a.c.at(-1);return `<g id="a${i}"><path class="l" d="${path(a.c)}"/><path d="M-.25 .1L.05 -.2L.35 .1" transform="translate(${x+.5} ${y+.5}) rotate(${a.d*90}) translate(-.05 0)"/></g>`}).join('')+'</g></svg>';turn();
  $('b').firstChild.onclick=tap
@@ -90,7 +91,7 @@ function tap(ev){
  const a=A[best],e=$('a'+best);e.classList.remove('tip');
  if(!free(a)){
   lives--;hearts();e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),700);
-  $('msg').textContent=lives?'Ütközne! Válassz másik nyilat.':'Elfogytak a szívek. Újrakezdjük ezt a pályát…';later=setTimeout(start,2000);return
+  $('msg').textContent=lives?'Ütközne! Válassz másik nyilat.':'Elfogytak a szívek. Újrakezdjük ezt a pályát…';later=setTimeout(()=>start(true),2000);return
  }
  a.cells.forEach(i=>occ[i]=null);left--;count();out(a,e);
  $('msg').textContent='Szép!';
@@ -104,7 +105,8 @@ function out(a,e){
   k<far?requestAnimationFrame(f):e.remove()})
 }
 $('tip').onclick=()=>{if(!lives)return;const i=A.findIndex(a=>occ[a.cells[0]]!=null&&A[occ[a.cells[0]]]==a&&free(a));if(i>=0)$('a'+i).classList.add('tip')};
-$('go').onclick=start;start();
+$('go').onclick=()=>start(left>0);start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
