@@ -26,8 +26,8 @@ const status=document.getElementById('offline');status.textContent='Előkészít
 try{
 await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
 await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
-const cache=await caches.open('nyilas-v13');
-if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','ui.js'].map(f=>cache.match(f)))).every(Boolean))throw Error();
+const cache=await caches.open('nyilas-v14');
+if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','ui.js','kert.mp3'].map(f=>cache.match(f)))).every(Boolean))throw Error();
 status.textContent='✓ Offline is játszható'
 }catch{status.textContent='Az offline mentés nem ellenőrizhető. Nyisd meg újra internetkapcsolattal.'}
 })();
@@ -58,4 +58,69 @@ function celebrate(title,subtitle){
  window.addEventListener('resize',fit);
  window.addEventListener('pageshow',fit);
  fit()
+})();
+
+(()=>{
+ let enabled=true,volume=28,buffer,source,gain,started=0,offset=0,pending,unlocked=false;
+ try{
+  enabled=localStorage.gardenMusic!=='off';
+  volume=Number(localStorage.gardenVolume??28);
+  offset=Number(sessionStorage.gardenTime)||0;
+ }catch{}
+ const toggle=document.querySelector('#music'),slider=document.querySelector('#volume');
+ let note;
+ function render(){
+  if(toggle){toggle.checked=enabled;slider.value=volume}
+  if(note){
+   note.setAttribute('aria-pressed',String(enabled&&!quiet&&volume>0));
+   note.setAttribute('aria-label',enabled&&!quiet&&volume?'Zene kikapcsolása':'Zene bekapcsolása')
+  }
+ }
+ function stop(){
+  if(!source)return;
+  offset=(offset+ac.currentTime-started)%buffer.duration;
+  try{sessionStorage.gardenTime=offset}catch{}
+  source.stop();source.disconnect();source=null
+ }
+ function play(){
+  render();
+  if(!enabled||quiet||!volume||document.hidden){stop();return}
+  if(!unlocked||!ac)return;
+  if(!gain){gain=ac.createGain();gain.gain.value=0;gain.connect(ac.destination)}
+  if(!buffer){
+   if(!pending)pending=fetch('kert.mp3').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>{buffer=b;play()}).catch(()=>{pending=null;document.getElementById('offline').textContent='A zene nem töltődött be. Koppints az újrapróbáláshoz.'});
+   return
+  }
+  if(!source){
+   source=ac.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(gain);
+   started=ac.currentTime;source.start(0,offset%buffer.duration);gain.gain.value=0
+  }
+  gain.gain.setTargetAtTime(volume/140,ac.currentTime,.12)
+ }
+ function unlock(){
+  try{ac??=new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{});unlocked=true}catch{}
+ }
+ function change(on){
+  enabled=on;
+  if(on){quiet=false;prefs();if(!volume)volume=28;unlock()}
+  try{localStorage.gardenMusic=on?'on':'off';localStorage.gardenVolume=volume}catch{}
+  play()
+ }
+ if(toggle){
+  toggle.onchange=()=>change(toggle.checked);
+  slider.oninput=()=>{volume=Number(slider.value);if(volume)change(true);else{try{localStorage.gardenVolume=0}catch{}play()}}
+ }else{
+  note=document.createElement('button');note.id='tune';note.textContent='♫';
+  document.querySelector('header').append(note);
+  note.onclick=()=>change(!enabled||quiet||!volume)
+ }
+ render();
+ document.addEventListener('click',e=>{
+  if(e.target.closest('a')||e.target===note)return;
+  if(!quiet&&enabled&&volume)unlock();
+  if(!source||quiet)play()
+ });
+ window.addEventListener('pagehide',stop);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else play()});
+ window.addEventListener('pageshow',play)
 })();
