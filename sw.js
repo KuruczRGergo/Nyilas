@@ -1,4 +1,4 @@
-const name='nyilas-v8',files=['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','ui.js'];
+const name='nyilas-v10',files=['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','ui.js'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name);
  await c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})));
@@ -6,7 +6,9 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const k of await caches.keys())if(k!==name&&(/^nyilas-v\d+$/.test(k)||k==='jatek-v4'))await caches.delete(k);
- await self.clients.claim()
+ const oldPages=await self.clients.matchAll({type:'window'});
+ await self.clients.claim();
+ void Promise.allSettled(oldPages.filter(p=>p.url.startsWith(self.registration.scope)&&p.visibilityState==='visible').map(p=>p.navigate(p.url)))
 })()));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url),base=new URL(self.registration.scope);

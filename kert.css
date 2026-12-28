@@ -26,7 +26,7 @@ header a{position:absolute;left:0;top:8%;width:20%;height:80%}
 #m b{color:#ffdc36;text-shadow:0 3px #d77909,0 5px 5px #640d73;font-size:min(12vw,50px)}
 #m button.done,#m button.open{border-color:#eeb350;background:#fff4d8;box-shadow:0 3px 0 #cd8135}
 #m button.done{border-color:#5aa438}
-#m span{display:block;width:100%;height:100%;background:url(pets.png) 0 0/400% 400%;pointer-events:none}
+#m span{display:block;width:100%;height:100%;background:none;position:relative;overflow:hidden;pointer-events:none}
 #m .open span{animation:flip .21s}
 @keyframes flip{from{transform:rotateY(85deg)}to{transform:rotateY(0)}}
 button.g,#tip.g,#n button:last-child,#lv button.on{background:linear-gradient(var(--top),var(--mid) 50%,var(--low));border:2px solid #fff6cf;box-shadow:inset 0 2px 2px #fff8,0 4px var(--low),0 6px 10px #30140177;text-shadow:0 2px 2px #32132dc9;color:white;font-size:18px;border-radius:26px;font-weight:800;padding:10px 15px;margin-top:3px;cursor:pointer}
@@ -63,3 +63,10 @@ body:not(.home) #offline{padding-bottom:max(55px,env(safe-area-inset-bottom))}
 .victory{position:fixed;inset:0;display:grid;place-items:center;z-index:8;background:#102e2944}
 .victory section{display:grid;gap:8px;background:linear-gradient(#fff9e6,#ffe1ae);padding:20px;border:4px solid #ffbc50;box-shadow:0 5px #995220,0 12px 40px #27201066;border-radius:28px;color:#31233a;font-size:17px;font-weight:700}
 .victory strong{font-size:24px}.victory b{font-size:32px;color:#ffaf00;text-shadow:0 2px #a45408}
+
+#m span img{position:absolute;max-width:none;max-height:none;pointer-events:none}
+#m button.open,#m button.done{background:#fff3d8}
+body.memoria{background-color:#244732}
+.memoria #info{font-size:clamp(14px,4.1vw,17px);padding:5px 12px}
+.memoria #m{max-width:min(95%,calc((100svh - 232px)*.75 + 22px));min-width:min(95%,290px)}
+.memoria #offline{padding-bottom:max(12px,env(safe-area-inset-bottom))}

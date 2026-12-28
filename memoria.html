@@ -65,11 +65,22 @@ button:active{transform:scale(.95)}
 <script>
 const $=id=>document.getElementById(id);
 const shapes=['Róka','Panda','Nyuszi','Kutya','Cica','Béka','Bagoly','Medve','Koala','Csibe','Elefánt','Malac','Majom','Oroszlán','Mosómedve','Katica'];
+// Each animal occupies a different rectangle in the original illustration.
+const bounds=[
+ [13,14,310,318],[320,16,625,318],[630,6,923,321],[928,24,1253,321],
+ [12,334,320,622],[325,335,625,623],[630,337,934,630],[939,330,1249,629],
+ [2,637,338,928],[340,641,611,921],[611,639,950,924],[951,643,1252,925],
+ [1,934,321,1249],[323,932,628,1249],[630,938,945,1249],[948,938,1251,1251]
+];
+function portrait(v){
+ const [x,y,right,bottom]=bounds[v],w=right-x,h=bottom-y,scale=95/Math.max(w,h);
+ return `<span aria-hidden="true" style="width:${w*scale}%;height:${h*scale}%"><img alt="" draggable="false" src="pets.png" style="width:${125400/w}%;height:${125400/h}%;left:-${x*100/w}%;top:-${y*100/h}%"></span>`
+}
 let game,turned=[],timer;
 function save(){try{localStorage.setItem('pairs2',JSON.stringify(game));localStorage.setItem('memoria',game.level)}catch{}}
 function start(level){
  clearTimeout(timer);turned=[];
- const ids=Array.from({length:Math.min(5+level,12)},(_,i)=>(i+level-1)%16);
+ const ids=Array.from({length:Math.min(2*Math.ceil((5+level)/2),12)},(_,i)=>(i+level-1)%16);
  const cards=ids.concat(ids);
  for(let i=cards.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}
  game={level,cards,done:[],tries:0};save();draw()
@@ -79,7 +90,7 @@ function draw(){
  $('info').textContent=level+'. pálya   ·   '+tries+' próba   ·   '+done.length/2+' / '+cards.length/2+' pár';
  $('m').innerHTML=cards.map((v,i)=>{
  const name=shapes[v],found=done.includes(i),show=found||turned.includes(i);
- return `<button aria-label="${i+1}. ${show?name:'Lefordított kártya'}" class="${found?'done':show?'open':''}" onclick="flip(${i})">${show?`<span style="background-position:${v%4*100/3}% ${Math.floor(v/4)*100/3}%"></span>`:'<b>★</b>'}</button>`}).join('');
+ return `<button aria-label="${i+1}. ${show?name:'Lefordított kártya'}" class="${found?'done':show?'open':''}" onclick="flip(${i})">${show?portrait(v):'<b>★</b>'}</button>`}).join('');
  $('m').style.gridTemplateColumns='repeat('+(cards.length===12?3:4)+',minmax(0,1fr))';
  const end=done.length===cards.length;
  $('go').textContent=end?'Következő pálya':'Újrakezdem';
@@ -99,5 +110,17 @@ function flip(i){
 $('go').onclick=()=>{const end=game.done.length===game.cards.length;if(end||!game.tries||confirm("Újrakezded a játékot?"))start(game.level+Number(end))};
 let level=1;
 try{level=Number(localStorage.memoria)||1;game=JSON.parse(localStorage.pairs2)}catch{}
-if(game&&game.done.length===game.cards.length)start(game.level+1);else if(game)draw();else start(level);
+if(game&&game.done.length===game.cards.length)start(game.level+1);else if(game){
+ const {cards,done}=game;
+ if(cards.length%4===2){
+  const extra=shapes.findIndex((_,i)=>!cards.includes(i));
+  const options=cards.map((_,i)=>i).filter(i=>!done.includes(i));
+  for(let n=0;n<2;n++){
+   const j=options.splice(Math.floor(Math.random()*options.length),1)[0];
+   cards.push(cards[j]);cards[j]=extra
+  }
+  save()
+ }
+ draw()
+}else start(level);
 </script><p id="offline"></p><script src="ui.js"></script></body></html>
