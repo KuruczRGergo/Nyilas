@@ -28,9 +28,9 @@ button{font:inherit;border:0;border-radius:8px;background:var(--card);color:var(
 #msg{min-height:26px;font-size:19px;margin:8px}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f2f3fb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1020" media="(prefers-color-scheme: dark)">
-<meta name="apple-mobile-web-app-title" content="Játékok">
+<meta name="theme-color" content="#faf5eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#faf5eb" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Játékoskert">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
 :root:root{--bg:#f2f3fb;--fg:#1d1f3a;--card:#fff;--a:#5458e8;--bad:#e5484d;--sel:#dfe0ff}
@@ -53,10 +53,10 @@ button:active{transform:scale(.95)}
 #m button.open{background:var(--card);color:var(--fg)}
 #m button.done{background:var(--sel);color:var(--fg)}
 </style>
-</head>
-<body>
+<style>#m{grid-template-columns:repeat(4,minmax(0,1fr))}#m button{display:grid;place-items:center;min-width:0;color:white;font:600 32px system-ui;appearance:none}#m svg{width:74%;height:74%;pointer-events:none}#m button.done{box-shadow:inset 0 0 0 3px #23aa88}#info{font-weight:600;margin-top:12px}</style><link rel="manifest" href="app.webmanifest"><style>main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}nav a{padding:11px 3px!important;font-size:16px!important}button{min-height:44px}#b button{min-height:0}</style><link rel="stylesheet" href="kert.css"></head>
+<body class="memoria">
 <main>
-<nav style="display:flex;gap:8px;margin:0 0 6px"><a href="nyilas.html" style="flex:1;padding:6px;border-radius:10px;font-size:18px;text-decoration:none;background:var(--card);color:var(--fg)">Nyilas</a><a href="sudoku.html" style="flex:1;padding:6px;border-radius:10px;font-size:18px;text-decoration:none;background:var(--card);color:var(--fg)">Sudoku</a><a href="memoria.html" style="flex:1;padding:6px;border-radius:10px;font-size:18px;text-decoration:none;background:var(--a);color:var(--bg)">Memória</a></nav>
+<header><a href="index.html" aria-label="Főmenü"></a></header>
 <div id="info"></div>
 <div id="m"></div>
 <p id="msg" aria-live="polite"></p>
@@ -64,30 +64,40 @@ button:active{transform:scale(.95)}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const P=['🍎','🍌','🍒','🍓','🍋','🍇','🐶','🐱','🐰','🦊','🐻','🐼','🐸','🦋','🌻','🌷','⭐','🚗','🎈','🏠'];
-const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-let level=1,open=[],left,tries,wait,later;
-try{level=+localStorage.getItem('memoria')||1}catch(e){}
-function info(){$('info').textContent=level+'. pálya, '+tries+' próbálkozás'}
-function start(){
- clearTimeout(wait);clearTimeout(later);open=[];tries=0;
- const n=Math.min(5+level,12),set=mix(P.slice()).slice(0,n);left=n;info();
- $('msg').textContent='Keresd meg a párokat!';
- const m=$('m');m.innerHTML='';m.style.gridTemplateColumns=`repeat(${n>8?4:n==8?4:3},1fr)`;
- mix([...set,...set]).forEach(v=>{const e=document.createElement('button');e.textContent=v;e.setAttribute('aria-label','Lefordított kártya');
-  e.onclick=()=>flip(e);m.append(e)})
+const shapes=['Róka','Panda','Nyuszi','Kutya','Cica','Béka','Bagoly','Medve','Koala','Csibe','Elefánt','Malac','Majom','Oroszlán','Mosómedve','Katica'];
+let game,turned=[],timer;
+function save(){try{localStorage.setItem('pairs2',JSON.stringify(game));localStorage.setItem('memoria',game.level)}catch{}}
+function start(level){
+ clearTimeout(timer);turned=[];
+ const ids=Array.from({length:Math.min(5+level,12)},(_,i)=>(i+level-1)%16);
+ const cards=ids.concat(ids);
+ for(let i=cards.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}
+ game={level,cards,done:[],tries:0};save();draw()
 }
-function flip(e){
- if(open.length>1||e.className)return;
- e.className='open';e.removeAttribute('aria-label');open.push(e);
- if(open.length<2)return;
- tries++;info();const[a,b]=open;
- if(a.textContent==b.textContent){a.className=b.className='done';open=[];left--;$('msg').textContent='Megvan a pár!';
-  if(!left){$('msg').textContent='Ügyes! Mindet megtaláltad. 🎉';level++;try{localStorage.setItem('memoria',level)}catch(x){}later=setTimeout(start,3000)}
- }else wait=setTimeout(()=>{open.forEach(c=>{c.className='';c.setAttribute('aria-label','Lefordított kártya')});open=[]},1200)
+function draw(){
+ const {cards,level,tries,done}=game;
+ $('info').textContent=level+'. pálya   ·   '+tries+' próba   ·   '+done.length/2+' / '+cards.length/2+' pár';
+ $('m').innerHTML=cards.map((v,i)=>{
+ const name=shapes[v],found=done.includes(i),show=found||turned.includes(i);
+ return `<button aria-label="${i+1}. ${show?name:'Lefordított kártya'}" class="${found?'done':show?'open':''}" onclick="flip(${i})">${show?`<span style="background-position:${v%4*100/3}% ${Math.floor(v/4)*100/3}%"></span>`:'<b>★</b>'}</button>`}).join('');
+ $('m').style.gridTemplateColumns='repeat('+(cards.length===12?3:4)+',minmax(0,1fr))';
+ const end=done.length===cards.length;
+ $('go').textContent=end?'Következő pálya':'Újrakezdem';
+ $('msg').textContent=end?'Ügyes! Mindet megtaláltad.':turned.length===2?'Próbáld újra!':'Keresd meg a párokat!'
 }
-$('go').onclick=start;start();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script>
-</body>
-</html>
+function flip(i){
+ if(turned.length===2||turned.includes(i)||game.done.includes(i))return;
+ turned.push(i);
+ if(turned.length===2){
+ game.tries++;
+ if(game.cards[turned[0]]===game.cards[i]){game.done.push(...turned);turned=[];if(game.done.length===game.cards.length)win()}
+ else timer=setTimeout(()=>{turned=[];draw()},1100);
+ save()
+ }
+ draw()
+}
+$('go').onclick=()=>{const end=game.done.length===game.cards.length;if(end||!game.tries||confirm("Újrakezded a játékot?"))start(game.level+Number(end))};
+let level=1;
+try{level=Number(localStorage.memoria)||1;game=JSON.parse(localStorage.pairs2)}catch{}
+if(game)draw();else start(level);
+</script><p id="offline"></p><script src="ui.js"></script></body></html>

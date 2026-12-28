@@ -1,10 +1,16 @@
-// Internet nélkül a mentett változatot adja, internettel a frisset.
-const C='jatek-v4';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png'])))});
-self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
+const name='nyilas-v7',files=['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','ui.js'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(name);
+ await c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})));
+ await self.skipWaiting()
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k!==name&&(/^nyilas-v\d+$/.test(k)||k==='jatek-v4'))await caches.delete(k);
+ await self.clients.claim()
+})()));
 self.addEventListener('fetch',e=>{
- if(e.request.mode!=='navigate')return;
- const key=new URL(e.request.url).pathname.split('/').pop()||'index.html';
- e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(key,k)))}return r})
-  .catch(()=>caches.match(key)))
-});
+ const u=new URL(e.request.url),base=new URL(self.registration.scope);
+ if(e.request.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return;
+ const f=u.pathname.slice(base.pathname.length)||'index.html';
+ if(files.includes(f))e.respondWith(caches.open(name).then(c=>c.match(f)).then(r=>r||fetch(e.request)))
+})
