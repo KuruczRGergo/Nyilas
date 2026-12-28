@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sudoku</title>
+<style>
+:root{--bg:#eaf2ee;--fg:#14322b;--card:#fff;--a:#0f766e;--bad:#c0392b;--sel:#bfe6de;color-scheme:light dark;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root{--bg:#10211d;--fg:#e6f2ee;--card:#1d3831;--a:#4cc3b5;--bad:#ff7b6b;--sel:#35665a}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;text-align:center;touch-action:manipulation}
+main{max-width:460px;margin:auto;padding:8px}
+h1{margin:4px;font-size:28px}
+a{color:var(--a);font-size:18px}
+button{font:inherit;border:0;border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer}
+#b{display:grid;grid-template-columns:repeat(9,1fr);border:2px solid var(--fg);margin:10px 0}
+#b button{aspect-ratio:1;border-radius:0;border:1px solid #8886;padding:0;font-size:min(7vw,30px);color:var(--a)}
+#b button.fix{color:var(--fg);font-weight:700}
+#b button.r{border-right:2px solid var(--fg)}
+#b button.d{border-bottom:2px solid var(--fg)}
+#b button.same{background:var(--sel)}
+#b button.sel{background:var(--a);color:var(--bg)}
+#b button.err{color:#fff;background:var(--bad)}
+#n{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#n button{font-size:26px;padding:10px 0}
+#lv{display:flex;gap:6px;justify-content:center;margin-top:10px}
+#lv button{font-size:17px;padding:10px 14px}
+#lv button.on{background:var(--a);color:var(--bg)}
+#msg{min-height:26px;font-size:19px;margin:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Sudoku</h1>
+<nav style="display:flex;gap:8px;margin:8px 0"><a href="./" style="flex:1;padding:12px;border-radius:12px;font-size:21px;text-decoration:none;background:var(--card);color:var(--fg)">Nyilas</a><a href="sudoku.html" style="flex:1;padding:12px;border-radius:12px;font-size:21px;text-decoration:none;background:var(--a);color:var(--bg)">Sudoku</a></nav>
+<div id="b"></div>
+<p id="msg" aria-live="polite"></p>
+<div id="n"></div>
+<p>Új játék:</p>
+<div id="lv"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),L=[['Könnyű',42],['Közepes',34],['Nehéz',28]];
+let S,sel=-1;
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function ok(g,i,v){const r=i/9|0,c=i%9;for(let k=0;k<9;k++)if(g[r*9+k]==v||g[k*9+c]==v||g[(r-r%3+(k/3|0))*9+c-c%3+k%3]==v)return false;return true}
+// Megszámolja a megoldásokat (legfeljebb 2-ig).
+function count(g){let at=-1,o;for(let i=0;i<81;i++)if(!g[i]){const c=[1,2,3,4,5,6,7,8,9].filter(v=>ok(g,i,v));if(at<0||c.length<o.length){at=i;o=c;if(c.length<2)break}}
+ if(at<0)return 1;let n=0;for(const v of o){g[at]=v;n+=count(g);g[at]=0;if(n>1)break}return n}
+function fill(g,i=0){if(i==81)return true;for(const v of mix([1,2,3,4,5,6,7,8,9]))if(ok(g,i,v)){g[i]=v;if(fill(g,i+1))return true;g[i]=0}return false}
+function make(lv){const s=Array(81).fill(0);fill(s);const g=s.slice();let n=81;
+ for(const i of mix([...Array(81).keys()])){if(n<=L[lv][1])break;const v=g[i];g[i]=0;if(count(g)>1)g[i]=v;else n--}
+ return{lv,s,fix:g.map(Boolean),g}}
+function save(){try{localStorage.setItem('sudoku',JSON.stringify(S))}catch(e){}}
+function draw(){
+ [...$('b').children].forEach((e,i)=>{const v=S.g[i];e.textContent=v||'';
+  e.className=[S.fix[i]?'fix':'',i%9==2||i%9==5?'r':'',(i/9|0)==2||(i/9|0)==5?'d':'',v&&v!=S.s[i]?'err':i==sel?'sel':sel>=0&&v&&v==S.g[sel]?'same':''].join(' ')});
+ [...$('lv').children].forEach((e,i)=>e.className=i==S.lv?'on':'');
+ $('msg').textContent=S.g.every((v,i)=>v==S.s[i])?'Ügyes, megoldottad! 🎉':S.g.some((v,i)=>v&&v!=S.s[i])?'A piros szám nem jó oda.':'Koppints egy üres mezőre, majd egy számra.'}
+function put(v){if(sel<0||S.fix[sel])return;S.g[sel]=v;save();draw()}
+function btn(p,t,f){const e=document.createElement('button');e.textContent=t;e.onclick=f;$(p).append(e)}
+for(let i=0;i<81;i++)btn('b','',()=>{sel=i;draw()});
+for(let v=1;v<10;v++)btn('n',v,()=>put(v));
+btn('n','⌫',()=>put(0));
+L.forEach(([t],i)=>btn('lv',t,()=>{
+ const busy=S.g.some((v,k)=>v&&!S.fix[k])&&S.g.some((v,k)=>v!=S.s[k]),e=$('lv').children[i];
+ if(busy&&e.dataset.ask!=='1'){e.dataset.ask='1';$('msg').textContent='Még egy koppintás: a mostani játék elvész.';return}
+ e.dataset.ask='';S=make(i);sel=-1;save();draw()}));
+btn('n','💡',()=>{if(sel<0||S.fix[sel]){$('msg').textContent='Előbb jelölj ki egy üres mezőt.';return}put(S.s[sel])});
+$('n').lastChild.style.gridColumn='span 5';$('n').lastChild.textContent='💡 Tipp';
+try{S=JSON.parse(localStorage.getItem('sudoku'))}catch(e){}
+S=S||make(0);draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
