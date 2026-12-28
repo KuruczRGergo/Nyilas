@@ -70,3 +70,13 @@ body.memoria{background-color:#244732}
 .memoria #info{font-size:clamp(14px,4.1vw,17px);padding:5px 12px}
 .memoria #m{max-width:min(95%,calc((100svh - 232px)*.75 + 22px));min-width:min(95%,290px)}
 .memoria #offline{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+/* A kártya teljes felülete a képtől független, világos alapot kap. */
+.memoria #m button.open,.memoria #m button.done{
+ position:relative;isolation:isolate;color-scheme:only light;
+ background:#fff3d8;overflow:hidden;
+}
+.memoria #m button.open::before,.memoria #m button.done::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath fill='%23fff3d8' d='M0 0H8V8H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+.memoria #m span{z-index:1}
