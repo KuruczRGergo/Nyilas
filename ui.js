@@ -26,8 +26,8 @@ const status=document.getElementById('offline');status.textContent='Előkészít
 try{
 await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
 await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
-const cache=await caches.open('nyilas-v11');
-if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','ui.js'].map(f=>cache.match(f)))).every(Boolean))throw Error();
+const cache=await caches.open('nyilas-v12');
+if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','ui.js'].map(f=>cache.match(f)))).every(Boolean))throw Error();
 status.textContent='✓ Offline is játszható'
 }catch{status.textContent='Az offline mentés nem ellenőrizhető. Nyisd meg újra internetkapcsolattal.'}
 })();
