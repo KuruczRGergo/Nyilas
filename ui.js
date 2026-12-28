@@ -26,7 +26,7 @@ const status=document.getElementById('offline');status.textContent='Előkészít
 try{
 await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
 await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
-const cache=await caches.open('nyilas-v12');
+const cache=await caches.open('nyilas-v13');
 if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','ui.js'].map(f=>cache.match(f)))).every(Boolean))throw Error();
 status.textContent='✓ Offline is játszható'
 }catch{status.textContent='Az offline mentés nem ellenőrizhető. Nyisd meg újra internetkapcsolattal.'}
@@ -42,3 +42,20 @@ function celebrate(title,subtitle){
  setTimeout(()=>{overlay.remove();document.querySelector('main').inert=false},2000);
  win()
 }
+
+// Fit the complete game to the available rectangle, without disabling pinch zoom.
+(()=>{
+ const main=document.querySelector('main'),screen=document.createElement('div');
+ screen.id='screen';main.before(screen);screen.append(main,document.getElementById('offline'));
+ function fit(){
+  const body=document.body,style=getComputedStyle(body);
+  const height=body.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+  const ratio=Math.min(1,(height-2)/screen.offsetHeight,screen.clientWidth/screen.scrollWidth);
+  screen.style.setProperty('--fit',String(Math.max(.1,ratio)));
+ }
+ const observer=new ResizeObserver(fit);
+ observer.observe(screen);observer.observe(document.body);
+ window.addEventListener('resize',fit);
+ window.addEventListener('pageshow',fit);
+ fit()
+})();

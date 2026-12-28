@@ -80,3 +80,29 @@ body.memoria{background-color:#244732}
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath fill='%23fff3d8' d='M0 0H8V8H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
 }
 .memoria #m span{z-index:1}
+/* One screen, including standalone iOS safe areas. */
+html,body{overflow:hidden;overscroll-behavior:none;height:100%;min-height:0}
+body{position:fixed;inset:0;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(5px,env(safe-area-inset-top)) env(safe-area-inset-right) max(6px,env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+#screen{width:100%;flex:none;transform:scale(var(--fit,1));transform-origin:center;display:flow-root}
+body:not(.home) main{padding:3px 0 4px}
+body #screen #offline{margin:7px auto 0;padding:0 6px 2px;line-height:18px}
+.nyilas #info #lv{margin:0;width:auto}
+.nyilas #b.big{overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
+.memoria #m{min-width:min(95%,260px)}
+.sudoku #n,.sudoku #lv{margin:7px auto}
+.sudoku #msg{margin:9px auto;padding:4px 10px}
+@media(orientation:landscape) and (max-height:600px){
+ body:not(.home) main{max-width:900px;display:grid;grid-template-columns:52% 48%;grid-auto-rows:min-content;align-content:center;align-items:center}
+ body:not(.home) main>*{grid-column:2}
+ body:not(.home) main :is(#b,#m){grid-column:1;grid-row:1/10;align-self:center;margin:6px auto;max-height:none}
+ .sudoku #b{max-width:calc(100dvh - 45px)}
+ .memoria #m{max-width:calc(65dvh - 24px);min-width:0}
+ .nyilas #b.big{max-height:75dvh}
+ .nyilas #b:not(.big){max-width:94%}
+ body:not(.home) header{width:95%}
+ #n,#lv{gap:4px}
+ .sudoku .new{display:none}
+ .sudoku #n button,.sudoku #lv button{min-height:36px;font-size:18px;padding:2px}
+ .sudoku #msg{font-size:14px}
+ .nyilas button.g{margin:5px auto;width:80%}
+}
