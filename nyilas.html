@@ -126,6 +126,6 @@ $('go').onclick=()=>{if(!left)return;if((left===A.length&&lives===3)||confirm("�
 let old;
 old=restored;
 if(old&&old.level===level&&old.left===0)level++;
-if(old&&old.level===level&&old.left){({W,H,A,saved,occ,lives,left}=old);start(lives?'resume':true)}else start();
+if(old&&old.level===level&&old.left){({W,H,A,saved,occ,lives,left}=old);start(lives&&!switchedDifficulty?'resume':true)}else start();
 $('zoom').onclick=()=>{const big=$('b').classList.toggle('big');$('zoom').textContent=big?'1×':'2×'};
 </script><p id="offline"></p><script src="ui.js"></script></body></html>

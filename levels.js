@@ -8,6 +8,7 @@ const originalDifficulty=gameID==='sudoku'?oldState?.lv:gameID==='memoria'?(oldS
 const prefKey='kert.difficulty.'+gameID;
 const mode=Number(new URLSearchParams(location.search).get('mode')??readLocal(prefKey,originalDifficulty??0));
 const difficulty=[0,1,2].includes(mode)?mode:0;
+const switchedDifficulty=readLocal(prefKey,difficulty)!==difficulty;
 const slot='kert16.'+gameID+'.'+difficulty;
 const restored=readLocal(slot,difficulty===(originalDifficulty??0)?oldState:null);
 try{localStorage.setItem(prefKey,difficulty)}catch{}
