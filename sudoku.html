@@ -52,14 +52,13 @@ button:active{transform:scale(.95)}
 <link rel="manifest" href="app.webmanifest"><style>main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}nav a{padding:11px 3px!important;font-size:16px!important}button{min-height:44px}#b button{min-height:0}</style><link rel="stylesheet" href="kert.css"></head>
 <body class="sudoku">
 <main>
-<header><a href="index.html" aria-label="Főmenü"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M1 11 12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1z"/></svg></a><strong>Sudoku</strong></header>
+<header><a href="index.html" aria-label="Főmenü"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M1 11 12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1z"/></svg></a><strong>Sudoku</strong></header><div id="hearts"></div>
 <div id="b"></div>
 <p id="msg" aria-live="polite"></p>
 <div id="n"></div>
-<p class="new">Új játék</p>
-<div id="lv"></div>
+<button class="g" id="newPuzzle">Új feladvány</button>
 </main>
-<script>
+<script src="levels.js"></script><script>
 const $=id=>document.getElementById(id),L=[['Könnyű',42],['Közepes',34],['Nehéz',28]];
 let S,sel=-1;
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -70,14 +69,30 @@ function count(g){let at=-1,o;for(let i=0;i<81;i++)if(!g[i]){const c=[1,2,3,4,5,
 function fill(g,i=0){if(i==81)return true;for(const v of mix([1,2,3,4,5,6,7,8,9]))if(ok(g,i,v)){g[i]=v;if(fill(g,i+1))return true;g[i]=0}return false}
 function make(lv){const s=Array(81).fill(0);fill(s);const g=s.slice();let n=81;
  for(const i of mix([...Array(81).keys()])){if(n<=L[lv][1])break;const v=g[i];g[i]=0;if(count(g)>1)g[i]=v;else n--}
- return{lv,s,fix:g.map(Boolean),g}}
-function save(){try{localStorage.setItem('sudoku',JSON.stringify(S))}catch(e){}}
+ return{lv,lives:5,s,fix:g.map(Boolean),g}}
+function save(){try{localStorage.setItem(slot,JSON.stringify(S))}catch(e){}}
+function conflict(i){
+ const v=S.g[i],r=i/9|0,c=i%9;
+ return !!v&&S.g.some((x,j)=>i!==j&&x===v&&((j/9|0)===r||j%9===c||((j/27|0)===(i/27|0)&&Math.floor(j%9/3)===Math.floor(c/3))))
+}
 function draw(){
+ const bad=S.g.map((v,i)=>conflict(i)||(!S.lv&&v&&v!==S.s[i]));
+ $('hearts').textContent=S.lv===2?'❤️'.repeat(S.lives)+'🤍'.repeat(5-S.lives):'';
  [...$('b').children].forEach((e,i)=>{const v=S.g[i];e.textContent=v||'';
-  e.className=[S.fix[i]?'fix':'',i%9==2||i%9==5?'r':'',(i/9|0)==2||(i/9|0)==5?'d':'',v&&v!=S.s[i]?'err':i==sel?'sel':sel>=0&&v&&v==S.g[sel]?'same':''].join(' ')});
- [...$('lv').children].forEach((e,i)=>e.className=i==S.lv?'on':'');
- $('msg').textContent=S.g.every((v,i)=>v==S.s[i])?'Ügyes, megoldottad! 🎉':S.g.some((v,i)=>v&&v!=S.s[i])?'A piros szám nem jó oda.':'Koppints egy üres mezőre, majd egy számra.'}
-function put(v){if(sel<0||S.fix[sel])return;S.g[sel]=v;save();draw();if(S.g.every((v,i)=>v===S.s[i])){
+  e.className=[S.fix[i]?'fix':'',i%9==2||i%9==5?'r':'',(i/9|0)==2||(i/9|0)==5?'d':'',bad[i]?'err':i==sel?'sel':sel>=0&&v&&v==S.g[sel]?'same':''].join(' ')});
+ $('msg').textContent=!S.lives?'Elfogytak a szívek. Próbáld újra!':S.g.every((v,i)=>v===S.s[i])?'Ügyes, megoldottad! 🎉':S.g.every(Boolean)?'Még van hiba a táblán.':bad.some(Boolean)?(S.lv?'A piros számok ütköznek.':'Ellenőrizd a piros számokat.'):'Válassz mezőt, majd számot.';
+}
+function retry(){
+ S.g=S.g.map((v,i)=>S.fix[i]?v:0);S.lives=5;sel=-1;save();draw()
+}
+function put(v,hint=false){
+ if(sel<0||S.fix[sel]||!S.lives||S.g[sel]===v)return;
+ S.g[sel]=v;
+ if(!hint&&v&&S.lv===2&&conflict(sel)){
+  S.lives--;pulse($('hearts'));
+  if(!S.lives)setTimeout(retry,1700)
+ }
+ save();draw();if(S.g.every((v,i)=>v===S.s[i])){
  setTimeout(()=>{S=make(S.lv);sel=-1;save();draw();window.scrollTo(0,0)},2000);
  celebrate("Megoldottad!","Új sudoku következik")
  }}
@@ -85,12 +100,13 @@ function btn(p,t,f){const e=document.createElement('button');e.textContent=t;e.o
 for(let i=0;i<81;i++)btn('b','',()=>{sel=i;draw()});
 for(let v=1;v<10;v++)btn('n',v,()=>put(v));
 btn('n','⌫',()=>put(0));
-L.forEach(([t],i)=>btn('lv',t,()=>{
- const busy=S.g.some((v,k)=>v&&!S.fix[k])&&S.g.some((v,k)=>v!=S.s[k]),e=$('lv').children[i];
- if(busy&&e.dataset.ask!=='1'){e.dataset.ask='1';$('msg').textContent='Még egy koppintás: a mostani játék elvész.';return}
- e.dataset.ask='';S=make(i);sel=-1;save();draw()}));
-btn('n','💡',()=>{if(sel<0||S.fix[sel]){$('msg').textContent='Előbb jelölj ki egy üres mezőt.';return}put(S.s[sel])});
+$('newPuzzle').onclick=()=>{
+ if(!S.lives)return;
+ if(S.g.some((v,i)=>v&&!S.fix[i])&&!confirm('Új feladványt kérsz? A mostani játékállás elvész.'))return;
+ S=make(difficulty);sel=-1;save();draw()
+};
+btn('n','💡',()=>{if(sel<0||S.fix[sel]){$('msg').textContent='Előbb jelölj ki egy üres mezőt.';return}put(S.s[sel],true)});
 $('n').lastChild.style.gridColumn='span 5';$('n').lastChild.textContent='Tipp';
-try{S=JSON.parse(localStorage.getItem('sudoku'))}catch(e){}
-S=S||make(0);if(S.g.every((v,i)=>v===S.s[i]))S=make(S.lv);save();draw();
+S=restored;
+S=S||make(difficulty);S.lives??=5;if(!S.lives)retry();if(S.g.every((v,i)=>v===S.s[i]))S=make(S.lv);save();draw();
 </script><p id="offline"></p><script src="ui.js"></script></body></html>
