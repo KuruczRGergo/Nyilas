@@ -1,61 +1,144 @@
 <!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>Virágfüzér · Játékoskert</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#154936 url(garden.png) center/cover fixed;font:bold 17px system-ui;color:#493727;text-align:center}main{margin:auto;max-width:510px;height:100dvh;min-height:570px;padding:max(8px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}header,footer,nav,#board{display:flex;align-items:center;justify-content:space-between;gap:5px}button,a,select{cursor:pointer;touch-action:manipulation;color:white;font:inherit;border:2px solid #fff4bf;background:linear-gradient(#23beb4,#00636c);border-radius:24px;padding:10px 6px;box-shadow:0 4px #004d53;text-shadow:0 2px 3px #003437;text-decoration:none;min-height:44px}button:active{transform:translateY(2px)}button:disabled{opacity:.64}a,header button{width:46px}h1{background:linear-gradient(#b97538,#793813);border:3px solid #ffcf82;box-shadow:0 4px #572708;font-size:clamp(22px,6vw,30px);margin:0;padding:4px 14px;border-radius:20px;color:#fff4d2;text-shadow:0 2px 3px #381807}nav,section{background:#fff5da;border:3px solid #ffdc92;box-shadow:0 5px #96552b;border-radius:24px}nav{padding:4px 10px 6px;font-size:15px}select{color:#493727;background:#ffdf91;text-shadow:none;box-shadow:none;padding:4px;max-width:40%}section{min-height:0;flex:1;display:flex;flex-direction:column;padding:10px 6px;background:linear-gradient(#fff9e6,#ffeac2)}#shelf{height:46px;display:flex;justify-content:center;align-items:center;gap:10px}#shelf svg{width:36px}#board{min-height:0;align-items:stretch;flex:1;gap:1px;background:linear-gradient(transparent 49px,#fbb759 49px,#b96824 60px,transparent 61px)}.rope{border:0;border-radius:16px;background:linear-gradient(90deg,transparent 46%,#d1a96a 47%,#ffe297 52%,#bf8952 54%,transparent 55%) center bottom/100% calc(100% - 55px) no-repeat;padding:0;box-shadow:none;flex:1;display:grid;grid-template-rows:58px repeat(var(--h),minmax(0,1fr));place-items:center;min-width:0}.pot{width:94%;max-width:76px;height:46px;position:relative;background:linear-gradient(110deg,#fff9,var(--c) 55%,#0002),var(--c);border-radius:7px 7px 16px 16px;box-shadow:inset 0 -4px #0002;display:grid;place-items:center;font-size:26px}.pot:before{content:"";position:absolute;top:0;width:106%;height:8px;border-radius:6px;background:var(--c);box-shadow:0 2px 4px #0003}.pot svg{height:32px;margin-top:6px}.rope>svg{min-height:0;width:98%;height:100%;max-width:74px;filter:drop-shadow(0 3px 1px #80491c44)}.picked{background-color:#ffcd6480;outline:3px solid #ec9929}.target{outline:3px dashed #008778;background-color:#94ead25c}#msg{display:grid;place-items:center;min-height:55px;font-size:15px}footer button{flex:1;font-size:clamp(13px,3.8vw,17px)}dialog{width:min(90vw,360px);border:4px solid #e8ab57;background:#fff3d4;color:#493727;border-radius:22px}dialog::backdrop{background:#16372dbb}dialog img{width:80px;border-radius:50%}dialog button{padding:10px 16px}
+body{overflow-x:hidden}#board{touch-action:none;user-select:none;-webkit-user-select:none;position:relative;overflow:hidden;padding:4px}#board *{-webkit-touch-callout:none}.rope{cursor:grab}.rope:active{transform:none}.rope.off{visibility:hidden}.rope.target{outline-offset:-2px}.rope.hover{background-color:#8bdbad;outline:3px solid #088473}.pot{font-size:20px}.pot svg{max-width:96%}#shelf{gap:1px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-content:center;justify-items:center}#shelf svg{width:100%;height:var(--size)}#shelf span{font-size:var(--size);line-height:1;color:#c5ab7c}.ghost{position:fixed;pointer-events:none;z-index:5;filter:drop-shadow(0 5px 5px #48241a70)}.ghost svg{display:block;width:100%;height:100%}#msg{font-size:14px;min-height:48px}.moving{opacity:.17}.picked{outline-offset:-2px}nav{font-size:14px;padding:3px 6px}#score{font-variant-numeric:tabular-nums}#shelf{height:52px}
 </style>
 <main><header><a href="./" aria-label="Főmenü">⌂</a><h1>Virágfüzér</h1><button id="help">?</button></header>
-<nav><select id="difficulty" aria-label="Nehézség"><option>Könnyű</option><option>Közepes</option><option>Nehéz</option></select><select id="level" aria-label="Pálya"></select><span id="score"></span></nav>
+<nav><select id="difficulty" aria-label="Nehézség"><option>Kezdő</option><option>Közepes</option><option>Haladó</option></select><select id="level" aria-label="Pálya"></select><span id="score"></span></nav>
 <section><div id="shelf"></div><div id="board"></div><div id="msg" aria-live="polite"></div></section>
 <footer><button id="undo">↶ Vissza</button><button id="hint">Tipp</button><button id="reset">Újrakezdem</button></footer></main>
 <dialog id="popup"><img src="roka-180.png" alt=""><h2 id="title"></h2><p id="desc"></p><button id="ok"></button></dialog>
 <script>
-const puzzles=[[["0001", "1112", "2220", ""], [[0, 3], [2, 0], [1, 2], [3, 1]]], [["0002", "1110", "2221", ""], [[0, 3], [1, 0], [2, 1], [3, 2]]], [["0021", "1101", "2202", ""], [[0, 3], [1, 3], [2, 0], [1, 2], [3, 1], [0, 3], [2, 0], [3, 2]]], [["0021", "1112", "2200", ""], [[0, 3], [1, 0], [3, 1], [0, 3], [2, 0], [3, 2]]], [["0012", "1121", "2200", ""], [[0, 3], [1, 0], [1, 3], [0, 1], [2, 0], [3, 2]]], [["0002", "1121", "2201", ""], [[1, 3], [0, 1], [2, 3], [2, 0], [1, 2], [3, 1]]], [["0012", "1101", "2022", ""], [[0, 3], [1, 0], [2, 3], [1, 2], [0, 1], [2, 0], [3, 2]]], [["0220", "1210", "2110", ""], [[0, 3], [1, 3], [2, 3], [1, 2], [0, 1], [3, 0], [1, 3], [2, 1], [3, 2]]], [["00001", "11113", "22220", "33332", ""], [[0, 4], [2, 0], [3, 2], [1, 3], [4, 1]]], [["00003", "11112", "22221", "33330", ""], [[0, 4], [3, 0], [4, 3], [1, 4], [2, 1], [4, 2]]], [["00031", "11120", "22210", "33323", ""], [[1, 4], [2, 4], [0, 2], [3, 0], [1, 3], [2, 1], [3, 2], [0, 3], [4, 0]]], [["00011", "11123", "22200", "33332", ""], [[0, 4], [2, 0], [3, 2], [1, 3], [1, 2], [4, 1]]], [["00302", "11131", "22200", "33213", ""], [[1, 4], [3, 1], [4, 3], [2, 4], [0, 2], [0, 4], [1, 0], [3, 1], [3, 2], [0, 3], [4, 0]]], [["00120", "11233", "22031", "33102", ""], [[0, 4], [3, 0], [4, 3], [1, 4], [0, 1], [2, 0], [2, 4], [3, 2], [0, 3], [2, 0], [1, 2], [3, 1], [4, 3]]], [["03202", "11323", "20010", "33112", ""], [[0, 4], [2, 0], [3, 4], [2, 3], [0, 2], [0, 4], [1, 0], [1, 4], [0, 1], [2, 0], [4, 2], [1, 4], [3, 1], [4, 3]]], [["01023", "10012", "21303", "33122", ""], [[1, 4], [3, 4], [3, 1], [0, 3], [0, 4], [2, 3], [0, 2], [1, 0], [2, 1], [2, 3], [0, 2], [1, 0], [2, 1], [4, 2]]], [["000002", "111110", "222223", "333334", "444441", ""], [[0, 5], [1, 0], [4, 1], [3, 4], [2, 3], [5, 2]]], [["000003", "111114", "222221", "333330", "444442", ""], [[0, 5], [3, 0], [5, 3], [1, 5], [2, 1], [4, 2], [5, 4]]], [["000012", "111110", "222234", "333303", "444424", ""], [[2, 5], [3, 2], [1, 3], [4, 5], [0, 4], [0, 1], [3, 0], [2, 3], [4, 2], [5, 4]]], [["000040", "111103", "222211", "333343", "444422", ""], [[1, 5], [0, 1], [3, 5], [0, 3], [1, 0], [2, 1], [4, 2], [3, 4], [5, 3]]], [["000321", "111034", "222340", "333202", "444141", ""], [[0, 5], [3, 0], [2, 3], [4, 5], [4, 2], [4, 5], [1, 4], [2, 4], [1, 2], [3, 1], [0, 3], [0, 2], [1, 0], [5, 1], [2, 5], [3, 2], [5, 3]]], [["000030", "111013", "222134", "333242", "444124", ""], [[2, 5], [1, 2], [4, 5], [3, 4], [3, 5], [4, 3], [4, 1], [5, 4], [2, 5], [1, 2], [0, 1], [0, 5], [1, 0], [2, 1], [3, 2], [5, 3]]], [["002123", "111430", "222320", "330410", "443414", ""], [[1, 5], [0, 1], [2, 5], [0, 2], [3, 5], [3, 0], [4, 3], [0, 4], [4, 0], [3, 4], [5, 3], [4, 5], [1, 4], [1, 5], [0, 1], [2, 0], [2, 4], [0, 2], [3, 0], [4, 3], [5, 4]]], [["003131", "113114", "224023", "330220", "444402", ""], [[3, 5], [4, 3], [5, 4], [3, 5], [4, 3], [1, 4], [0, 1], [2, 0], [2, 5], [2, 3], [2, 4], [5, 2], [1, 5], [0, 1], [0, 5], [0, 1], [3, 0], [1, 3], [5, 1]]]];
-const $=id=>document.getElementById(id),colors=['#ffad09','#2699ed','#ea4984','#26ad72','#9555df','#e3c18e'];
-function flower(i){
- const n=[9,6,5,4,8][i],c=colors[i];
+const puzzles=[[[["2225", "6662", "5551", "1116"], [[0, 4], [1, 0], [3, 1], [2, 3], [4, 2]]], [["4441", "0004", "1110"], [[0, 3], [1, 0], [2, 1], [3, 2]]], [["6665", "5556"], [[0, 2], [1, 0], [2, 1]]]], [[["3335", "5552", "2224", "4443"], [[0, 4], [3, 0], [2, 3], [1, 2], [4, 1]]], [["3330", "0001", "1113"], [[0, 3], [2, 0], [1, 2], [3, 1]]], [["0001", "1110"], [[0, 2], [1, 0], [2, 1]]]], [[["0001", "3330", "4443", "1114"], [[0, 4], [1, 0], [2, 1], [3, 2], [4, 3]]], [["6663", "3335", "5556"], [[0, 3], [2, 0], [1, 2], [3, 1]]], [["0004", "4440"], [[0, 2], [1, 0], [2, 1]]]], [[["2255", "0023", "3302", "5530"], [[0, 4], [2, 0], [3, 2], [1, 3], [1, 0], [2, 1], [3, 2], [4, 3]]], [["5521", "1125", "2215"], [[1, 3], [2, 3], [0, 2], [0, 1], [3, 0], [1, 3], [2, 1], [3, 2]]], [["3334", "4443"], [[0, 2], [1, 0], [2, 1]]]], [[["3331", "5515", "4454", "1134"], [[2, 4], [1, 2], [0, 1], [3, 4], [3, 0], [1, 3], [2, 1], [4, 2]]], [["1120", "2210", "0012"], [[0, 3], [2, 0], [1, 3], [1, 2], [0, 1], [2, 0], [3, 2]]], [["1115", "5551"], [[0, 2], [1, 0], [2, 1]]]], [[["2224", "6611", "1126", "4464"], [[0, 4], [3, 4], [2, 3], [2, 0], [1, 2], [3, 1], [4, 3]]], [["2262", "3323", "6663"], [[1, 3], [0, 1], [2, 3], [0, 2], [1, 0], [3, 1]]], [["3330", "0003"], [[0, 2], [1, 0], [2, 1]]]], [[["1430", "0101", "3330", "4414"], [[0, 4], [2, 4], [0, 2], [3, 0], [1, 3], [4, 1], [1, 4], [3, 1], [0, 3], [1, 0], [4, 1]]], [["0060", "2202", "6662"], [[1, 3], [0, 1], [2, 3], [0, 2], [1, 0], [3, 1]]], [["2221", "1112"], [[0, 2], [1, 0], [2, 1]]]], [[["2636", "6332", "3255", "5265"], [[2, 4], [1, 2], [3, 4], [0, 3], [0, 1], [3, 0], [2, 3], [1, 2], [0, 1], [3, 0], [4, 3]]], [["3363", "1116", "6613"], [[0, 3], [1, 0], [2, 3], [2, 1], [0, 2], [3, 0]]], [["0003", "3330"], [[0, 2], [1, 0], [2, 1]]]], [[["000051", "222234", "444432", "111124", "333310", "555505"], [[0, 6], [5, 0], [4, 5], [6, 4], [0, 6], [5, 0], [6, 5], [1, 6], [3, 6], [2, 3], [1, 2], [3, 1], [4, 3], [2, 4], [6, 2]]], [["666601", "555530", "444434", "000045", "333356", "111161"], [[0, 6], [1, 0], [5, 6], [4, 5], [3, 4], [2, 3], [1, 2], [4, 1], [2, 4], [3, 2], [0, 3], [5, 0], [6, 5]]], [["222243", "333364", "444422", "666636"], [[0, 4], [1, 0], [3, 1], [4, 3], [0, 4], [2, 0], [4, 2], [1, 4], [3, 1], [4, 3]]]], [[["111101", "222250", "000046", "555524", "666656", "444412"], [[2, 6], [3, 2], [5, 3], [0, 5], [1, 0], [4, 6], [1, 4], [3, 1], [4, 3], [6, 4], [0, 6], [5, 0], [2, 5], [6, 2]]], [["000026", "111144", "444412", "666600", "222236", "333313"], [[0, 6], [2, 0], [4, 6], [5, 4], [2, 5], [1, 2], [5, 1], [4, 5], [0, 4], [3, 0], [6, 3]]], [["000046", "444401", "666646", "111110"], [[0, 4], [2, 4], [0, 2], [3, 0], [1, 3], [1, 0], [2, 1], [4, 2]]]], [[["444464", "222245", "555520", "000065", "111112", "666610"], [[1, 6], [0, 1], [3, 6], [3, 0], [2, 3], [5, 3], [4, 2], [5, 4], [0, 5], [1, 0], [2, 1], [6, 2]]], [["444432", "555556", "222220", "666603", "000064", "333345"], [[0, 6], [3, 0], [2, 3], [6, 2], [0, 6], [4, 0], [1, 4], [5, 1], [5, 0], [6, 5], [3, 6], [4, 3], [6, 4]]], [["444430", "222224", "000023", "333340"], [[0, 4], [2, 0], [3, 4], [1, 3], [2, 1], [4, 2], [0, 4], [3, 0], [4, 3]]]], [[["444422", "000034", "666603", "111166", "222241", "333301"], [[3, 6], [4, 3], [5, 3], [1, 4], [2, 1], [2, 5], [6, 2], [0, 6], [4, 0], [6, 4], [1, 6], [5, 1], [6, 5]]], [["444456", "222231", "666664", "555554", "333332", "111121"], [[1, 6], [5, 6], [4, 5], [1, 4], [5, 1], [6, 5], [2, 6], [0, 2], [3, 6], [0, 3], [6, 0]]], [["111110", "000056", "666615", "555506"], [[1, 4], [2, 1], [3, 4], [0, 3], [2, 0], [4, 2], [1, 4], [3, 1], [4, 3]]]], [[["222155", "333342", "111465", "444212", "000004", "666633", "555610"], [[1, 7], [4, 1], [6, 4], [3, 7], [3, 6], [7, 3], [0, 7], [6, 0], [2, 7], [2, 6], [1, 2], [5, 1], [6, 5], [7, 6], [0, 7], [3, 0], [2, 3], [7, 2]]], [["666001", "555364", "000152", "222642", "333103", "444553", "111426"], [[1, 7], [6, 1], [3, 6], [7, 3], [2, 7], [6, 7], [3, 6], [1, 3], [4, 1], [5, 1], [2, 5], [0, 2], [0, 4], [4, 0], [2, 4], [0, 2], [3, 0], [7, 3], [1, 7], [5, 1], [6, 5], [4, 6], [7, 4]]], [["444414", "111161", "666646"], [[0, 3], [1, 0], [2, 1], [3, 2], [0, 3], [2, 0], [1, 2], [3, 1]]]], [[["222546", "111360", "333245", "666403", "444132", "555612", "000051"], [[4, 7], [3, 4], [1, 3], [0, 1], [5, 7], [6, 5], [2, 6], [0, 2], [6, 0], [3, 6], [2, 3], [7, 2], [0, 7], [2, 0], [4, 2], [5, 4], [1, 5], [1, 2], [4, 1], [3, 4], [5, 3], [7, 5]]], [["555620", "111114", "333521", "666003", "444554", "222462", "000336"], [[0, 7], [5, 0], [6, 5], [3, 6], [7, 3], [0, 7], [5, 0], [1, 5], [2, 1], [4, 5], [7, 2], [2, 7], [2, 4], [6, 2], [3, 6], [0, 3], [4, 0], [5, 4], [7, 5]]], [["222224", "111121", "444441"], [[1, 3], [2, 3], [0, 2], [1, 0], [3, 1]]]], [[["111651", "000224", "555104", "333056", "444034", "222332", "666615"], [[0, 7], [6, 0], [7, 6], [1, 7], [5, 1], [2, 7], [4, 7], [4, 5], [4, 2], [7, 4], [0, 7], [3, 0], [7, 3], [3, 7], [2, 3], [6, 2], [0, 6], [2, 0], [7, 2], [1, 7], [3, 1], [5, 3], [7, 5]]], [["111136", "666055", "222604", "333560", "444324", "555423", "000112"], [[2, 7], [3, 2], [0, 3], [5, 0], [4, 7], [5, 4], [7, 5], [1, 7], [2, 1], [3, 2], [7, 3], [1, 7], [2, 1], [4, 2], [6, 2], [0, 4], [6, 0], [7, 6], [3, 7], [4, 3], [5, 4], [7, 5]]], [["222204", "444424", "000020"], [[0, 3], [2, 0], [1, 3], [1, 2], [3, 1], [0, 3], [2, 0], [3, 2]]]], [[["333161", "222053", "111532", "666253", "555460", "444144", "000026"], [[1, 7], [3, 7], [1, 3], [4, 1], [6, 4], [2, 6], [7, 2], [2, 7], [3, 2], [6, 3], [1, 6], [3, 1], [4, 3], [5, 4], [0, 5], [0, 3], [0, 5], [7, 0], [2, 7], [5, 2], [4, 5], [7, 4]]], [["666340", "444352", "000424", "111016", "333551", "555166", "222230"], [[3, 7], [4, 3], [5, 7], [3, 5], [0, 3], [2, 0], [1, 2], [1, 4], [6, 3], [1, 6], [0, 1], [6, 0], [2, 6], [2, 1], [3, 2], [5, 3], [4, 5], [0, 4], [7, 0]]], [["333363", "111113", "666661"], [[0, 3], [1, 3], [2, 1], [0, 2], [3, 0]]]], [[["333436", "111131", "006255", "555404", "443126", "220460", "660522"], [[2, 7], [6, 2], [7, 6], [2, 7], [0, 2], [4, 2], [7, 4], [4, 7], [1, 4], [0, 1], [3, 0], [5, 3], [2, 5], [5, 2], [0, 5], [1, 0], [4, 1], [4, 0], [5, 4], [3, 5], [3, 4], [6, 3], [5, 6], [7, 5], [2, 7], [6, 2], [7, 6]]], [["551362", "336214", "225630", "000116", "114003", "662543", "444525"], [[2, 7], [4, 2], [7, 4], [2, 7], [3, 2], [5, 7], [1, 5], [1, 3], [0, 1], [0, 2], [7, 0], [0, 7], [3, 0], [4, 3], [5, 4], [6, 5], [1, 6], [6, 1], [5, 6], [1, 5], [2, 1], [6, 2], [4, 6], [0, 4], [2, 0], [5, 2], [1, 5], [7, 1]]], [["550335", "110211", "336102", "003210", "222665", "665356"], [[0, 6], [4, 6], [5, 4], [6, 5], [5, 6], [5, 0], [6, 5], [1, 6], [2, 1], [3, 2], [6, 3], [3, 6], [1, 3], [2, 1], [6, 2], [2, 6], [4, 2], [3, 4], [0, 3], [0, 1], [5, 0], [2, 5], [3, 2], [1, 3], [6, 1]]], [["555554", "444445"], [[0, 2], [1, 0], [2, 1]]]], [[["335225", "665461", "554004", "221136", "446331", "000254", "113602"], [[1, 7], [3, 1], [4, 7], [3, 4], [7, 3], [1, 7], [2, 1], [5, 1], [0, 5], [6, 0], [2, 6], [6, 2], [7, 6], [0, 7], [5, 0], [7, 5], [5, 7], [2, 5], [1, 2], [0, 1], [4, 0], [6, 4], [6, 0], [3, 6], [7, 3], [1, 7], [4, 1], [2, 4], [7, 2]]], [["001364", "444506", "113650", "555305", "334210", "222241", "666132"], [[0, 7], [1, 0], [2, 1], [3, 2], [1, 3], [4, 1], [5, 4], [7, 5], [1, 7], [2, 1], [0, 2], [3, 7], [0, 3], [4, 0], [6, 4], [3, 6], [6, 3], [0, 6], [6, 0], [2, 6], [3, 2], [1, 3], [5, 1], [4, 5], [4, 1], [2, 4], [0, 2], [7, 0]]], [["666624", "336632", "224012", "444310", "000323", "111140"], [[1, 6], [4, 1], [6, 4], [3, 6], [5, 6], [0, 5], [2, 0], [2, 3], [6, 2], [0, 6], [4, 6], [1, 4], [1, 0], [4, 1], [2, 4], [5, 2], [3, 5], [3, 1], [2, 3], [6, 2]]], [["444446", "666664"], [[0, 2], [1, 0], [2, 1]]]], [[["665003", "330164", "002056", "116214", "553151", "444223", "226534"], [[1, 7], [2, 1], [3, 7], [4, 3], [4, 2], [3, 4], [6, 7], [5, 6], [5, 3], [7, 5], [4, 7], [0, 4], [6, 4], [2, 6], [0, 2], [6, 0], [1, 6], [7, 1], [1, 7], [2, 1], [3, 2], [3, 6], [7, 3], [0, 7], [6, 0], [2, 6], [1, 2], [4, 1], [7, 4]]], [["330416", "222164", "110535", "441243", "665010", "553262", "006453"], [[2, 7], [6, 2], [7, 6], [2, 7], [6, 2], [1, 6], [3, 7], [3, 6], [5, 3], [5, 1], [5, 3], [7, 5], [6, 7], [0, 6], [1, 6], [0, 1], [7, 0], [0, 7], [4, 0], [1, 4], [4, 1], [0, 4], [5, 0], [2, 5], [4, 2], [4, 5], [6, 4], [2, 6], [1, 2], [3, 1], [3, 2], [7, 3]]], [["332506", "223336", "005246", "661450", "111414", "442210", "550563"], [[0, 7], [3, 0], [1, 7], [6, 1], [2, 6], [4, 2], [6, 7], [6, 3], [0, 6], [3, 0], [2, 3], [5, 6], [5, 4], [2, 5], [0, 2], [0, 5], [1, 0], [5, 1], [3, 5], [4, 3], [4, 5], [3, 4], [7, 3], [2, 7], [6, 2], [7, 6]]], [["333332", "222223"], [[0, 2], [1, 0], [2, 1]]]], [[["004134", "663562", "110005", "556622", "224142", "441133", "330556"], [[1, 7], [6, 1], [3, 7], [1, 3], [1, 6], [5, 1], [4, 7], [0, 4], [0, 1], [0, 5], [4, 0], [4, 5], [4, 0], [7, 4], [1, 7], [3, 1], [2, 3], [6, 3], [2, 6], [5, 2], [0, 5], [6, 0], [7, 6]]], [["664556", "114203", "002542", "441064", "551361", "223206", "330315"], [[0, 7], [6, 0], [4, 6], [5, 4], [4, 7], [1, 4], [1, 5], [2, 1], [3, 2], [7, 3], [3, 7], [5, 3], [5, 1], [4, 5], [6, 4], [5, 6], [6, 5], [3, 6], [4, 3], [0, 4], [2, 0], [2, 4], [1, 2], [0, 1], [7, 0], [1, 7], [3, 1], [7, 3], [2, 7], [6, 2], [5, 6], [7, 5]]], [["550652", "335043", "440436", "223165", "661301", "006421", "112542"], [[0, 7], [3, 0], [2, 3], [1, 2], [6, 7], [6, 1], [0, 6], [3, 0], [4, 3], [5, 3], [7, 5], [5, 7], [1, 5], [1, 4], [6, 1], [7, 6], [5, 7], [0, 5], [4, 0], [2, 4], [7, 2], [2, 7], [0, 2], [1, 0], [4, 1], [3, 4], [3, 1], [6, 3], [4, 6], [5, 4], [2, 5], [7, 2]]], [["333322", "444434", "222234"], [[1, 3], [2, 3], [1, 2], [3, 1], [0, 3], [2, 0], [3, 2]]]], [[["222043", "445360", "113542", "551102", "334616", "665261", "000435"], [[4, 7], [5, 4], [7, 5], [5, 7], [2, 5], [3, 5], [1, 3], [7, 1], [1, 7], [0, 1], [0, 2], [3, 0], [4, 3], [7, 4], [4, 7], [2, 4], [6, 2], [1, 6], [6, 1], [4, 6], [6, 4], [0, 6], [5, 0], [2, 5], [1, 2], [1, 5], [4, 1], [2, 4], [3, 2], [5, 3], [7, 5]]], [["332143", "220653", "444601", "000464", "665325", "111223", "555610"], [[0, 7], [3, 0], [1, 7], [4, 1], [5, 7], [4, 5], [7, 4], [4, 7], [1, 4], [3, 1], [0, 3], [2, 0], [6, 2], [0, 6], [6, 0], [6, 1], [4, 6], [1, 4], [2, 1], [2, 4], [3, 2], [1, 3], [5, 1], [0, 5], [0, 1], [7, 0]]], [["110035", "662442", "223510", "332566", "004620", "556354", "441131"], [[2, 7], [6, 2], [4, 7], [1, 4], [5, 1], [0, 5], [0, 6], [7, 0], [2, 7], [5, 2], [6, 5], [7, 6], [2, 7], [5, 2], [3, 5], [7, 3], [3, 7], [4, 3], [4, 5], [1, 4], [1, 3], [5, 1], [7, 5], [0, 7], [6, 0], [4, 6], [7, 4], [2, 7], [3, 2], [7, 3]]], [["444461", "666644", "111161"], [[0, 3], [2, 3], [0, 2], [1, 0], [2, 1], [3, 2]]]], [[["663254", "443406", "112656", "221130", "336150", "555340", "004122"], [[1, 7], [4, 1], [2, 7], [2, 4], [7, 2], [1, 7], [0, 1], [4, 0], [3, 7], [0, 4], [5, 7], [1, 5], [4, 0], [5, 1], [0, 4], [5, 3], [0, 5], [4, 5], [6, 0], [4, 6], [2, 4], [0, 2], [3, 0], [3, 6], [6, 3], [1, 6], [0, 1], [4, 0], [1, 4], [6, 1], [7, 6], [2, 7], [3, 2], [7, 3]]], [["553612", "004143", "334213", "110156", "222030", "445456", "660526"], [[3, 7], [5, 7], [3, 5], [6, 7], [0, 6], [0, 3], [7, 0], [0, 7], [1, 0], [2, 0], [2, 3], [6, 2], [5, 6], [5, 1], [6, 5], [4, 6], [0, 4], [4, 0], [6, 4], [7, 6], [3, 7], [4, 3], [2, 4], [1, 2], [7, 1], [1, 7], [1, 2], [3, 1], [7, 3], [0, 7], [5, 0], [2, 5], [7, 2]]], [["110562", "664341", "445046", "556651", "220213", "333402", "002531"], [[1, 7], [3, 7], [6, 7], [4, 6], [7, 4], [4, 7], [0, 4], [2, 0], [1, 2], [5, 4], [6, 1], [3, 6], [0, 3], [0, 6], [0, 5], [7, 0], [1, 7], [2, 1], [5, 2], [1, 5], [5, 1], [7, 5], [1, 7], [3, 1], [6, 3], [4, 6], [2, 4], [2, 3], [7, 2], [4, 7], [6, 4], [7, 6]]], [["555040", "444414", "000505", "111115"], [[2, 4], [0, 2], [1, 0], [3, 4], [1, 3], [0, 1], [2, 0], [4, 2], [0, 4], [2, 0], [4, 2]]]], [[["460613", "060146", "153030", "325464", "532202", "241532", "614155"], [[1, 7], [3, 1], [7, 3], [4, 7], [2, 4], [5, 7], [2, 5], [4, 2], [7, 4], [0, 7], [5, 7], [6, 5], [0, 6], [3, 0], [1, 3], [1, 6], [2, 1], [7, 2], [1, 7], [0, 1], [7, 0], [0, 7], [0, 1], [3, 0], [5, 3], [6, 5], [6, 0], [5, 6], [5, 0], [4, 5], [2, 4], [3, 2], [3, 5], [4, 3], [2, 4], [6, 2], [1, 6], [7, 1]]], [["552650", "420516", "063604", "616414", "201334", "132142", "335025"], [[0, 7], [6, 0], [5, 6], [2, 5], [7, 2], [3, 7], [4, 7], [5, 7], [3, 5], [7, 3], [3, 7], [1, 3], [1, 5], [0, 1], [0, 3], [6, 0], [2, 6], [2, 3], [2, 4], [3, 2], [5, 3], [0, 5], [1, 0], [6, 1], [6, 0], [4, 6], [3, 4], [4, 3], [1, 4], [5, 1], [5, 6], [3, 5], [2, 3], [4, 2], [1, 4], [7, 1]]], [["116033", "260023", "543655", "334566", "614411", "422552", "000124"], [[2, 7], [3, 2], [7, 3], [3, 7], [6, 3], [5, 6], [7, 5], [5, 7], [6, 5], [4, 6], [3, 4], [0, 3], [1, 3], [1, 5], [0, 1], [2, 0], [2, 3], [4, 2], [6, 4], [1, 6], [0, 1], [4, 0], [1, 4], [5, 1], [2, 5], [7, 2]]], [["221404", "661612", "440622", "002461", "114060"], [[1, 5], [3, 1], [2, 5], [3, 2], [0, 3], [4, 0], [2, 4], [4, 2], [0, 4], [3, 0], [5, 3], [2, 5], [4, 2], [0, 4], [1, 0], [5, 1], [1, 5], [0, 1], [3, 0], [2, 3], [4, 2], [1, 4], [5, 1]]]], [[["035062", "535652", "334141", "611302", "405426", "254023", "166140"], [[0, 7], [4, 0], [1, 4], [3, 7], [6, 3], [4, 7], [4, 6], [4, 1], [3, 4], [5, 3], [7, 5], [5, 7], [4, 5], [5, 4], [6, 5], [2, 6], [2, 5], [6, 2], [0, 6], [0, 4], [1, 0], [1, 6], [0, 1], [0, 3], [4, 0], [5, 4], [1, 5], [3, 1], [2, 3], [2, 4], [1, 2], [5, 1], [7, 5], [3, 7], [6, 3], [7, 6]]], [["214335", "165235", "426644", "500614", "305013", "640163", "021252"], [[0, 7], [1, 7], [0, 1], [1, 0], [6, 1], [7, 6], [6, 7], [1, 6], [7, 1], [0, 7], [2, 0], [3, 0], [4, 7], [3, 4], [3, 2], [5, 7], [2, 5], [5, 2], [4, 5], [3, 4], [1, 3], [2, 1], [6, 2], [5, 6], [4, 5], [4, 3], [5, 4], [0, 5], [6, 0], [2, 6], [5, 2], [1, 5], [0, 1], [6, 0], [4, 6], [7, 4]]], [["516310", "253124", "362534", "005415", "435064", "126312", "602604"], [[1, 7], [5, 1], [2, 7], [4, 7], [6, 7], [0, 6], [0, 5], [0, 2], [0, 4], [5, 0], [2, 5], [3, 2], [0, 3], [3, 0], [7, 3], [3, 7], [2, 3], [1, 2], [0, 1], [1, 0], [5, 1], [4, 5], [6, 4], [5, 6], [6, 5], [2, 6], [5, 2], [6, 5], [4, 6], [3, 4], [6, 3], [2, 6], [1, 2], [4, 1], [4, 2], [7, 4], [0, 7], [1, 0], [5, 1], [7, 5]]], [["214226", "640142", "063604", "406031", "130362", "332141"], [[0, 6], [4, 0], [6, 4], [0, 6], [2, 0], [1, 6], [0, 1], [1, 0], [5, 1], [0, 5], [5, 0], [1, 5], [1, 2], [0, 1], [3, 0], [5, 0], [6, 5], [5, 6], [3, 5], [2, 3], [4, 2], [4, 5], [3, 4], [2, 3], [2, 5], [3, 2], [4, 3], [4, 5], [0, 4], [6, 0], [1, 6], [2, 1], [3, 2], [6, 3]]]]];
+const $=id=>document.getElementById(id),colors=['#ffad09','#2699ed','#ea4984','#26ad72','#9555df','#ff6831','#02bdb9','#d2a468'];
+function flower(i){if(i==="?")return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#765084"/><text x="50" y="75" text-anchor="middle" fill="white" font-size="70">?</text></svg>';
+ const n=[9,6,5,4,8,7,10][i],c=colors[i];
  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+Array.from({length:n},(_,k)=>'<g transform="rotate('+360*k/n+' 50 50)"><ellipse cx="50" cy="27" rx="'+(11+9-n)+'" ry="24" fill="'+c+'" stroke="#0002" stroke-width="2"/><ellipse cx="46" cy="14" rx="5" ry="8" fill="#fff5"/></g>').join('')+'<circle cx="50" cy="50" r="17" fill="'+(i==0?'#87411b':'#ffce46')+'" stroke="#fff6" stroke-width="3"/><circle cx="45" cy="44" r="5" fill="#fff7"/></svg>'
 }
-let id=0,s,h,historyList=[],pick=-1,route=[];
-const key='virag-demo1';
-function move(a,i,j){
- let x=a[i],y=a[j];if(!x||i===j||y.length===h||y&&y.at(-1)!==x.at(-1))return;
- let m=1;while(m<h-y.length&&x.at(-m-1)===x.at(-1))m++;
- let b=a.slice();b[i]=x.slice(0,-m);b[j]+=x.slice(-m);return b
+const board=$('board'),shelf=$('shelf'),key='virag-flow1',quiet=matchMedia('(prefers-reduced-motion: reduce)');
+let id,n,h,deck,states,guide,drag,busy=false;
+const current=()=>states[states.length-1],last=x=>x[x.length-1];
+function run(x){let m=1;while(m<x.length&&x[x.length-1-m]===last(x))m++;return m}
+function advance(a,i,j){
+ const x=a.rows[i],y=a.rows[j];
+ if(!x||i===j||y==null||y.length>=h||y&&last(y)!==last(x))return;
+ const m=Math.min(run(x),h-y.length);
+ const b={slots:a.slots.slice(),rows:a.rows.slice(),won:a.won};
+ b.rows[i]=x.slice(0,-m);b.rows[j]+=x.slice(-m);
+ if(j<n&&b.rows[j]===deck[a.slots[j]][0].repeat(h)){
+  const next=n+a.won.length;
+  b.won+=last(x);b.slots[j]=next<deck.length?next:-1;b.rows[j]=deck[next]??null;
+ }
+ return b
 }
-function start(v,old=[]){
- id=v;pick=-1;s=puzzles[id][0];h=s[0].length;route=[s];
- for(let [i,j] of puzzles[id][1])route.push(move(route.at(-1),i,j));
- historyList=old.length?old:[s];s=historyList.at(-1);
- $('difficulty').selectedIndex=Math.floor(id/8);$('level').selectedIndex=id%8;draw()
+function start(v,saved){
+ if(busy)return;
+ cancelDrag();id=v;let waves=puzzles[v];deck=waves.flatMap(w=>w[0]);n=waves[0][0].length;h=deck[0].length;
+ let a={slots:Array.from({length:n},(_,i)=>i),rows:[...deck.slice(0,n),''],won:''};
+ states=[a];guide=new Map();let offset=0;
+ for(const [group,path] of waves){
+  for(const pair of path){
+   let [i,j]=pair.map(k=>k===group.length?n:a.slots.indexOf(k+offset));
+   guide.set(JSON.stringify(a),[i,j]);a=advance(a,i,j)
+  }
+  offset+=group.length
+ }
+ if(saved?.length)states=saved;
+ $('difficulty').selectedIndex=Math.floor(id/8);$('level').selectedIndex=id%8;
+ shelf.style.setProperty('--cols',Math.min(14,Math.ceil(deck.length/(deck.length>14?2:1))));
+ shelf.style.setProperty('--size',deck.length>14?'22px':'32px');
+ board.style.setProperty('--h',h);draw();finish()
 }
-const done=i=>s[i]===String(i).repeat(h);
-function draw(note='',target=-1){
- try{localStorage.setItem(key,JSON.stringify([id,historyList]))}catch{}
- let n=s.length-1,count=s.filter((_,i)=>done(i)).length;
- $('score').textContent=count+'/'+n+' kész';
- $('shelf').innerHTML=s.slice(0,n).map((_,i)=>done(i)?flower(i):'<span style="color:#c5ab7c;font-size:28px">✿</span>').join('');
- $('board').style.setProperty('--h',h);
- $('board').innerHTML=s.map((x,i)=>'<button aria-label="'+(i+1)+'. füzér" class="rope '+(i===pick?'picked':i===target?'target':'')+'"><span class="pot" style="--c:'+colors[i===n?5:i]+'">'+(i===n?'+':done(i)?'✓':flower(i))+'</span>'+[...x].map(flower).join('')+'</button>').join('');
- Array.from($('board').children).forEach((el,i)=>el.onclick=()=>tap(i));
- $('undo').disabled=historyList.length<2;
- $('msg').textContent=note||(pick<0?'Koppints egy füzérre az alsó virágok kijelöléséhez.':'Tedd üres szálra vagy azonos virág alá.');
- if(count===n)modal('Minden cserép kivirágzott!',historyList.length-1+' lépésből sikerült.',id===23?'Első pálya':'Következő pálya',()=>start((id+1)%24))
-}
-function tap(i){
- if(pick===i){pick=-1;return draw()}
- if(pick<0){if(s[i]&&!done(i))pick=i;return draw()}
- let b=move(s,pick,i);
- if(!b)return draw('Ide nem fér vagy más a virág. A kijelölést újabb koppintással törölheted.');
- s=b;historyList.push(s);pick=-1;draw()
+function draw(note=''){
+ const a=current();
+ try{localStorage.setItem(key,JSON.stringify([id,states]))}catch{}
+ $('score').textContent=a.won.length+'/'+deck.length+' kész';
+ shelf.innerHTML=deck.map((_,k)=>k<a.won.length?flower(a.won[k]):'<span>✿</span>').join('');
+ board.innerHTML=a.rows.map((x,i)=>{
+  if(x===null)return '<div class="rope off"></div>';
+  const c=i===n?7:deck[a.slots[i]][0];
+  return '<button class="rope" data-i="'+i+'" aria-label="'+(i+1)+'. füzér"><span class="pot" style="--c:'+colors[c]+'">'+(i===n?'+':flower(c))+'</span>'+[...x].map((f,k)=>flower(id>=16&&k>0&&k<x.length-run(x)&&(k+a.slots[i])%3===0?'?':f)).join('')+'</button>'
+ }).join('');
+ $('undo').disabled=states.length===1;
+ $('msg').textContent=note||'Húzd az alsó virágot egy ugyanolyanra vagy az üres szálra!'
 }
 function modal(t,d,label,fn){
  $('title').textContent=t;$('desc').textContent=d;$('ok').textContent=label;$('ok').onclick=()=>{$('popup').close();fn?.()};$('popup').oncancel=e=>e.preventDefault();$('popup').showModal()
 }
-$('help').onclick=()=>modal('Hogyan játssz?','Minden cserép alá a rajta látható virágokat gyűjtsd. Koppints két füzérre egymás után. Az alsó egyforma virágok együtt mozognak, amennyi elfér. A + jelű szálat átmenetileg használhatod. Egy szálra '+h+' virág fér.','Értem');
-$('undo').onclick=()=>{if(historyList.length>1)historyList.pop();s=historyList.at(-1);pick=-1;draw()};
+function finish(){
+ if(current().won.length===deck.length)modal('Minden cserép kivirágzott!',deck.length+' füzért gyűjtöttél '+(states.length-1)+' lépésből.',id===23?'Első pálya':'Következő pálya',()=>start((id+1)%24))
+}
+function animate(el,frames,duration){
+ if(quiet.matches||!el.animate)return Promise.resolve();
+ return el.animate(frames,{duration,easing:'ease-in-out'}).finished.catch(()=>{})
+}
+function ghost(rect,html){
+ let el=document.createElement('div');el.className='ghost';el.innerHTML=html;
+ Object.assign(el.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});document.body.append(el);return el
+}
+async function play(i,j){
+ if(busy)return;
+ const a=current(),b=advance(a,i,j);
+ if(!b)return draw('Ide most nem fér, vagy más virág van alul.');
+ states.push(b);
+ if(b.won===a.won)return draw();
+ busy=true;document.querySelector('main').inert=true;
+ const dest=board.children[j],r=dest.getBoundingClientRect(),to=shelf.children[a.won.length].getBoundingClientRect();
+ const c=last(b.won);
+ dest.innerHTML=dest.firstElementChild.outerHTML+flower(c).repeat(h);
+ $('msg').textContent='Szép munka! Elkészült egy füzér!';
+ if(!quiet.matches)for(let k=0;k<14;k++){
+  const p=ghost({left:r.left+r.width/2-9,top:r.top+r.height*.4,width:18,height:18},'✦');
+  p.style.color=colors[k%7];
+  animate(p,[{transform:'scale(.4)'},{transform:'translate('+Math.cos(k*2.4)*82+'px,'+(Math.sin(k*2.4)*74-30)+'px) scale(1.4)',opacity:0}],610).then(()=>p.remove())
+ }
+ await animate(dest,[{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'translateY(25%) scale(.6)',opacity:0}],350);
+ dest.style.visibility='hidden';
+ const f=ghost({left:r.left,top:r.top+r.height*.45,width:r.width,height:r.width},flower(c));
+ await animate(f,[{transform:'scale(1.2)'},{transform:'translate('+(to.left+to.width/2-r.left-r.width/2)+'px,'+(to.top+to.height/2-r.top-r.height*.45-r.width/2)+'px) scale(.5)'}],300);
+ f.remove();draw('Szép munka! '+b.won.length+' füzér a polcon.');
+ if(b.rows[j])await animate(board.children[j],[{transform:'translateX(105vw)'},{transform:'translateX(0)'}],380);
+ busy=false;document.querySelector('main').inert=false;finish()
+}
+function cancelDrag(){
+ if(!drag)return;
+ drag.nodes.forEach(el=>el.remove());drag=null;
+ board.querySelectorAll('.moving,.hover,.target,.picked').forEach(el=>el.classList.remove('moving','hover','target','picked'))
+}
+function track(e){
+ if(!drag||drag.pointer!==e.pointerId)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ drag.nodes.forEach(el=>el.style.transform='translate('+dx+'px,'+dy+'px)');
+ const r=board.getBoundingClientRect();
+ drag.j=e.clientY<r.top-15||e.clientY>r.bottom+15?-1:Math.floor((e.clientX-r.left-4)*(n+1)/(r.width-8));
+ Array.from(board.children).forEach((el,j)=>el.classList.toggle('hover',drag.j===j&&el.classList.contains('target')))
+}
+board.onpointerdown=e=>{
+ if(busy||drag||e.button!==0)return;
+ const el=e.target.closest('button.rope');if(!el)return;
+ const i=+el.dataset.i,a=current(),x=a.rows[i];if(!x)return;
+ e.preventDefault();board.setPointerCapture(e.pointerId);
+ board.querySelectorAll('.target,.picked').forEach(t=>t.classList.remove('target','picked'));
+ const nodes=Array.from(el.children).slice(-run(x)).map(svg=>{
+  const g=ghost(svg.getBoundingClientRect(),svg.outerHTML);svg.classList.add('moving');return g
+ });
+ drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,i,nodes};
+ Array.from(board.children).forEach((t,j)=>t.classList.toggle('target',!!advance(a,i,j)));
+ track(e)
+};
+board.onpointermove=track;
+board.onpointerup=e=>{
+ if(!drag||drag.pointer!==e.pointerId)return;
+ track(e);const {i,j}=drag;cancelDrag();if(i!==j&&j>=0&&j<=n)play(i,j)
+};
+board.onpointercancel=board.onlostpointercapture=window.onblur=cancelDrag;
+$('help').onclick=()=>modal('Hogyan játssz?','Húzd a füzér alját egy ugyanilyen virágra vagy a + jelű üres szálra. Az egyformák együtt mennek, amennyi elfér. Ha '+h+' virág egyezik a cserép mintájával, a füzér a polcra kerül. Még '+Math.max(0,deck.length-n-current().won.length)+' érkezik oldalról.'+(id>=16?' A kérdőjel alul felfedi a virágot.':''),'Értem');
+$('undo').onclick=()=>{if(busy)return;cancelDrag();if(states.length>1)states.pop();draw()};
 $('hint').onclick=()=>{
- let k=route.findIndex(a=>String(a)===String(s));pick=-1;
- if(k<0)return draw('A biztos megoldáshoz lépj egyet vissza, majd kérj újra tippet.');
- let [i,j]=puzzles[id][1][k];pick=i;draw('A kijelölt virágokat tedd a szaggatott keretű szálra.',j)
+ if(busy)return;cancelDrag();const pair=guide.get(JSON.stringify(current()));
+ if(!pair)return draw('A biztos megoldáshoz lépj egyet vissza, majd kérj újra tippet.');
+ draw('Húzd a(z) '+(pair[0]+1)+'. füzér alját a(z) '+(pair[1]+1)+'. szálra!');
+ board.children[pair[0]].classList.add('picked');board.children[pair[1]].classList.add('target')
 };
 $('level').innerHTML=Array.from({length:8},(_,i)=>'<option>'+(i+1)+'. pálya</option>').join('');
 $('level').onchange=()=>start($('difficulty').selectedIndex*8+$('level').selectedIndex);
