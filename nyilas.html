@@ -102,11 +102,19 @@ const free=a=>ray(...a.c.at(-1),a.d).every(i=>occ[i]==null);
 function tap(ev){
  if(!lives)return;
  const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform($('r').getScreenCTM().inverse());
- let best=null,m=.64;
- occ.forEach((v,i)=>{if(v==null)return;const q=Math.hypot(i%W+.5-p.x,(i/W|0)+.5-p.y);if(q<m){m=q;best=v}});
+ let best=null,m=.36;
+ A.forEach((arrow,v)=>{
+  if(occ[arrow.cells[0]]!==v)return;
+  for(let k=1;k<arrow.c.length;k++){
+   const [x,y]=arrow.c[k-1],[u,w]=arrow.c[k];
+   const dist=Math.hypot(p.x-.5-Math.min(Math.max(x,u),Math.max(Math.min(x,u),p.x-.5)),p.y-.5-Math.min(Math.max(y,w),Math.max(Math.min(y,w),p.y-.5)));
+   if(dist<m){best=v;m=dist}
+  }
+ });
  if(best==null)return;
  const a=A[best],e=$('a'+best);e.classList.remove('tip');
  if(!free(a)){
+  if(e.classList.contains('hit'))return;
   lives--;hearts();pulse($('h'));e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),700);
   $('msg').textContent=lives?words.blocked:words.out;persist();if(!lives)later=setTimeout(()=>start(true),2000);return
  }

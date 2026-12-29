@@ -28,10 +28,11 @@ footer svg{display:block;margin:0 auto 2px;width:21px;height:21px;stroke:#fff8df
 #msg:not(:empty){position:absolute;bottom:calc(100% + 4px);left:3%;width:94%;z-index:3;background:#fff2ce;border-radius:15px;padding:7px;box-shadow:0 2px 6px #5a310c66}
 section{position:relative}
 @media(max-height:630px){footer svg{height:16px}#choose{padding:9px}.mode{margin:8px auto}}
-#msg{pointer-events:none}</style><svg width="0" height="0" style="position:absolute"><defs><radialGradient id="p0" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ffcc21"/><stop offset=".66" stop-color="#ffcc21"/><stop offset="1" stop-color="#dc7200"/></radialGradient><radialGradient id="p1" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#49baff"/><stop offset=".66" stop-color="#49baff"/><stop offset="1" stop-color="#0743b4"/></radialGradient><radialGradient id="p2" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ff629c"/><stop offset=".66" stop-color="#ff629c"/><stop offset="1" stop-color="#b50056"/></radialGradient><radialGradient id="p3" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#3bd96c"/><stop offset=".66" stop-color="#3bd96c"/><stop offset="1" stop-color="#007035"/></radialGradient><radialGradient id="p4" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#b579ff"/><stop offset=".66" stop-color="#b579ff"/><stop offset="1" stop-color="#672bbb"/></radialGradient><radialGradient id="p5" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ff8239"/><stop offset=".66" stop-color="#ff8239"/><stop offset="1" stop-color="#c42d02"/></radialGradient><radialGradient id="p6" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#23ded6"/><stop offset=".66" stop-color="#23ded6"/><stop offset="1" stop-color="#00827e"/></radialGradient><radialGradient id="p7" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#cc436a"/><stop offset=".66" stop-color="#cc436a"/><stop offset="1" stop-color="#700332"/></radialGradient></defs></svg>
+#msg{pointer-events:none}nav{justify-content:center;padding:3px}#board,.rope{min-height:0;min-width:0}.rope{appearance:none;-webkit-appearance:none;touch-action:none}.rope>*{pointer-events:none}.rope>svg{min-width:0}html.inGarden,html.inGarden body{background:transparent}
+</style><svg width="0" height="0" style="position:absolute"><defs><radialGradient id="p0" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ffcc21"/><stop offset=".66" stop-color="#ffcc21"/><stop offset="1" stop-color="#dc7200"/></radialGradient><radialGradient id="p1" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#49baff"/><stop offset=".66" stop-color="#49baff"/><stop offset="1" stop-color="#0743b4"/></radialGradient><radialGradient id="p2" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ff629c"/><stop offset=".66" stop-color="#ff629c"/><stop offset="1" stop-color="#b50056"/></radialGradient><radialGradient id="p3" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#3bd96c"/><stop offset=".66" stop-color="#3bd96c"/><stop offset="1" stop-color="#007035"/></radialGradient><radialGradient id="p4" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#b579ff"/><stop offset=".66" stop-color="#b579ff"/><stop offset="1" stop-color="#672bbb"/></radialGradient><radialGradient id="p5" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ff8239"/><stop offset=".66" stop-color="#ff8239"/><stop offset="1" stop-color="#c42d02"/></radialGradient><radialGradient id="p6" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#23ded6"/><stop offset=".66" stop-color="#23ded6"/><stop offset="1" stop-color="#00827e"/></radialGradient><radialGradient id="p7" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#cc436a"/><stop offset=".66" stop-color="#cc436a"/><stop offset="1" stop-color="#700332"/></radialGradient></defs></svg>
 <main hidden><header><a href="./" aria-label="Főmenü"><svg viewBox="0 0 24 24"><path fill="white" d="M1 11 12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1z"/></svg></a><h1>Virágfüzér</h1><button id="help">?</button></header>
-<nav><button id="selectLevel"></button><span id="score"></span></nav>
-<section><div id="shelf"></div><div id="next"></div><div id="board"></div><div id="msg" aria-live="polite"></div></section>
+<nav><button id="selectLevel"></button></nav>
+<section><div id="next"></div><div id="board"></div><div id="msg" aria-live="polite"></div></section>
 <footer><button id="undo">Vissza</button><button id="hint">Tipp</button><button id="reset">Újra</button><button id="shuffle">Keverés</button></footer></main>
 <dialog id="choose"></dialog><dialog id="popup"><img src="roka-180.png" alt=""><h2 id="title"></h2><p id="desc"></p><button id="ok"></button></dialog>
 <script>
@@ -56,7 +57,7 @@ function flower(i){if(i==="?")return '<svg viewBox="0 0 100 100"><circle cx="50"
  const n=[9,6,5,4,8,7,10,3][i],c=colors[i];
  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+Array.from({length:n},(_,k)=>'<g transform="rotate('+360*k/n+' 50 50)"><ellipse cx="50" cy="27" rx="'+(11+9-n)+'" ry="24" fill="url(#p'+i+')" stroke="#0002" stroke-width="2"/><ellipse cx="46" cy="14" rx="5" ry="8" fill="#fff5"/></g>').join('')+'<circle cx="50" cy="50" r="17" fill="'+(i==0?'#87411b':'#ffce46')+'" stroke="#fff6" stroke-width="3"/><circle cx="45" cy="44" r="5" fill="#fff7"/></svg>'
 }
-const board=$('board'),shelf=$('shelf'),key='virag-flow4',quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const board=$('board'),key='virag-flow4',quiet=matchMedia('(prefers-reduced-motion: reduce)');
 let id,n,h,deck,states,guide,drag,busy=false;
 const current=()=>states[states.length-1],last=x=>x[x.length-1];
 function run(x){let m=1;while(m<x.length&&x[x.length-1-m]===last(x))m++;return m}
@@ -82,6 +83,7 @@ function advance(a,i,j,size){
 let deal,ids,covered,seen,bloom;
 const identity=(slot,len,offset=0)=>Array.from({length:len},(_,k)=>slot*10+offset+k);
 function trackMove(a,b){
+ if(b.shuffled){ids.push(b.shuffled);return}
  const prev=last(ids),copy=prev.slice(),i=a.rows.findIndex((x,k)=>x&&b.slots[k]===a.slots[k]&&b.rows[k]!=null&&b.rows[k].length<x.length);
  if(i<0)return;
  const m=a.rows[i].length-b.rows[i].length,j=a.rows.findIndex((x,k)=>k!==i&&(x!==b.rows[k]||a.slots[k]!==b.slots[k]));
@@ -165,19 +167,12 @@ function start(v,saved,layout){
   bloom=[]
  }
  $('selectLevel').textContent=modes[Math.floor(id/8)]+' · '+(en?'Level '+stage:stage+'. pálya')+' ▾';
- shelf.style.setProperty('--cols',Math.min(14,Math.ceil(deck.length/(deck.length>14?2:1))));
- shelf.style.setProperty('--size',deck.length>14?'22px':'32px');
  board.style.setProperty('--h',h);draw();finish()
-}
-function bouquet(c){
- return '<b class="bloom" style="--pot:'+colors[c]+'">'+flower(c).repeat(3)+'</b>'
 }
 function draw(note=''){
  const a=current();
  deal.seen=[...seen];
  save();
- $('score').textContent=a.won.length+'/'+deck.length+tr(' kész',' done');
- shelf.innerHTML=deck.map((_,k)=>k<a.won.length?bouquet(a.won[k]):'<span>✿</span>').join('');
  const next=deck[n+a.won.length];
  $('next').innerHTML=id<8&&next?tr('Következő cserép ','Next pot ')+flower(next[0]):'';
  board.innerHTML=a.rows.map((x,i)=>{
@@ -204,6 +199,15 @@ function finish(){
  const moves=states.length-1,d=Math.floor(id/8);
  if(current().won.length!==deck.length)return;
  modal(tr('Minden cserép kivirágzott!','Every pot has bloomed!'),deck.length+tr(' füzért gyűjtöttél ',' strings in ')+moves+tr(' lépésből.',' moves.'),tr('Következő pálya','Next level'),()=>launch(d));
+ if(!quiet.matches&&!document.body.classList.contains('still')){
+  for(let k=0;k<42;k++){
+   const star=document.createElement('i'),angle=k*2.4,radius=55+Math.random()*110;
+   star.textContent='★';
+   star.style.cssText='position:fixed;pointer-events:none;font-size:23px;left:'+[22,72,48][k%3]+'vw;top:'+[29,34,65][k%3]+'dvh;color:'+['gold','coral','turquoise'][k%3];
+   $('popup').append(star);
+   star.animate([{transform:'scale(0)'},{opacity:1,offset:.3},{transform:'translate('+Math.cos(angle)*radius+'px,'+Math.sin(angle)*radius+'px) rotate(320deg)',opacity:0}],{duration:1150,delay:k%3*260,fill:'both'}).finished.then(()=>star.remove(),()=>star.remove())
+  }
+ }
  animate($('popup').querySelector('img'),[{transform:'scale(.6) rotate(-12deg)'},{transform:'scale(1.12) rotate(6deg)'},{transform:'scale(1)'}],550)
 
 }
@@ -219,6 +223,22 @@ async function play(i,j,size){
  if(busy)return;
  const a=current(),b=advance(a,i,j,size);
  if(!b)return draw(tr('Ide most nem fér, vagy más virág van alul.','Check the colour and the space left.'));
+ if(b.won!==a.won){
+  const count=size??run(a.rows[i]),reveal=[];
+  for(const [col,offset] of [[j,0],[i,a.rows[i].length-count]]){
+   last(ids)[col].forEach((num,k)=>{
+    if(k>=offset&&hidden(num)){
+     seen.add(num);const cell=board.children[col].children[k+1];
+     cell.outerHTML=flower(a.rows[col][k]);reveal.push(board.children[col].children[k+1])
+    }
+   })
+  }
+  if(reveal.length){
+   busy=true;main.inert=true;
+   await Promise.all(reveal.map(cell=>animate(cell,[{transform:'scale(.3)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],300)));
+   await new Promise(resolve=>setTimeout(resolve,480))
+  }
+ }
  trackMove(a,b);states.push(b);
  if(!quiet.matches)navigator.vibrate?.(12);
  if(b.won===a.won){
@@ -226,7 +246,7 @@ async function play(i,j,size){
   return draw(full?(j>=n?tr('A + szál csak tároló. Tedd a virágokat a saját színükre!','Move the flowers from the spare to their matching pot.'):tr('A virágok egyformák, de a szál színe más.','The flowers match each other but not the string.')):'')
  }
  busy=true;document.querySelector('main').inert=true;
- const dest=board.children[j],r=dest.getBoundingClientRect(),to=shelf.children[a.won.length].getBoundingClientRect();
+ const dest=board.children[j],r=dest.getBoundingClientRect(),to=$('selectLevel').getBoundingClientRect();
  const c=last(b.won);
  dest.innerHTML=dest.firstElementChild.outerHTML+flower(c).repeat(h);
  $('msg').textContent=tr('Szép munka! Elkészült egy füzér!','Well done! A full string!');
@@ -240,7 +260,7 @@ async function play(i,j,size){
  const f=ghost({left:r.left,top:r.top+r.height*.45,width:r.width,height:r.width},flower(c));
  await animate(f,[{transform:'scale(1.2)'},{transform:'translate('+(to.left+to.width/2-r.left-r.width/2)+'px,'+(to.top+to.height/2-r.top-r.height*.45-r.width/2)+'px) scale(.5)'}],300);
  const bonus=b.rows.length>a.rows.length;
- f.remove();draw(bonus?tr('Új segédszál érkezett virágokkal!','A new spare string with flowers!'):tr('Szép munka! ','Well done! ')+b.won.length+tr(' füzér a polcon.',' pots on the shelf.'));
+ f.remove();draw(bonus?tr('Új segédszál érkezett virágokkal!','A new spare string with flowers!'):tr('Szép munka!','Well done!'));
  if(b.rows[j]||bonus)await Promise.all((bonus?[j,n+2]:[j]).map(k=>animate(board.children[k],[{transform:'translateX(105vw)'},{transform:'translateX(0)'}],380)));
  busy=false;document.querySelector('main').inert=false;finish()
 }
@@ -265,13 +285,14 @@ function track(e){
  Array.from(board.children).forEach((el,j)=>el.classList.toggle('hover',drag.j===j&&el.classList.contains('target')))
 }
 board.onpointerdown=e=>{
- if(busy||drag||e.button!==0)return;
+ if(drag&&drag.pointer===null)cancelDrag();
+ if(busy||drag||e.button!==0||!e.isPrimary)return;
  const el=e.target.closest('button.rope');if(!el)return;
  const i=+el.dataset.i,a=current(),x=a.rows[i];if(!x)return;
  e.preventDefault();board.setPointerCapture(e.pointerId);
  board.querySelectorAll('.target,.picked').forEach(t=>t.classList.remove('target','picked'));
- const grabbed=e.target.closest('svg');
- let index=Array.from(el.children).indexOf(grabbed)-1;
+ const tiles=Array.from(el.children).slice(1,x.length+1);
+ let index=tiles.findIndex(tile=>e.clientY<tile.getBoundingClientRect().bottom);
  if(index<0)index=x.length-1;
  if(el.children[index+1].querySelector('text')){ $('msg').textContent=tr('A kérdőjeles virágot előbb fedd fel!','Reveal this flower first.');return }
 
@@ -296,7 +317,7 @@ board.onpointerup=e=>{
  Promise.all(nodes.map(el=>animate(el,[{transform:el.style.transform},{transform:'translate(0,4px) scale(.96)',offset:.76},{transform:'translate(0,0)'}],265))).then(()=>{if(old===drag)cancelDrag()})
 };
 board.onpointercancel=window.onblur=cancelDrag;board.onlostpointercapture=e=>{if(drag?.pointer===e.pointerId)cancelDrag()};
-$('help').onclick=()=>en?modal('How to play','Drag a flower and everything below it to a matching flower or an empty string. Grab the last flower to move just one. Match all '+h+' flowers to the pot. Use + strings for storage. Some pots arrive later. Restart repeats the layout. Shuffle deals a new one.','OK'):modal('Hogyan játssz?','Néhány színhez később jön a cserép. Használd a két + szálat. A vége felé egy harmadik is érkezik néhány virággal. Az Újra ugyanazt a pályát indítja, a Keverés újat ad. A megfogott virággal az alatta lévők is mennek, akár más színűek is. A megfogott színnek kell egyeznie a cél alsó virágával. Ha nincs elég hely, visszaugranak. Ha '+h+' virág egyezik a szál színével és a cserép mintájával, a füzér a polcra kerül. Még '+Math.max(0,deck.length-n-current().won.length)+' érkezik oldalról.'+(id>=8?' A kérdőjel legalul felfedi a virágot.':'')+' Egy virághoz a legalsót fogd meg.','Értem');
+$('help').onclick=()=>en?modal('How to play','Drag a flower and everything below it to a matching flower or an empty string. Grab the last flower to move just one. Match all '+h+' flowers to the pot. Use + strings for storage. Some pots arrive later. Restart repeats the layout. Shuffle mixes only remaining flowers.','OK'):modal('Hogyan játssz?','Néhány színhez később jön a cserép. Használd a két + szálat. A vége felé egy harmadik is érkezik néhány virággal. Az Újra ugyanazt a pályát indítja, a Keverés csak a megmaradt virágokat keveri össze. A megfogott virággal az alatta lévők is mennek, akár más színűek is. A megfogott színnek kell egyeznie a cél alsó virágával. Ha nincs elég hely, visszaugranak. Ha '+h+' virág egyezik a szál színével és a cserép mintájával, elkészül a füzér. Még '+Math.max(0,deck.length-n-current().won.length)+' érkezik oldalról.'+(id>=8?' A kérdőjel legalul felfedi a virágot.':'')+' Egy virághoz a legalsót fogd meg.','Értem');
 $('undo').onclick=()=>{if(busy)return;cancelDrag();if(states.length>1){states.pop();ids.pop()}draw()};
 function findMove(){
  const a=current(),known=guide.get(JSON.stringify(a));
@@ -395,11 +416,35 @@ function modesPage(){
  picker.querySelector('.rules').onclick=()=>modal(tr('Hogyan játssz?','How to play'),tr('Húzd a virágot azonos színűre vagy üres szálra. Az alatta lévők vele mennek. Ha csak egyet vinnél, a legalsót fogd meg. Minden szálra a saját színét gyűjtsd. A + szálakon félretehetsz virágokat. A kérdőjel legalul felfedi a színt.','Drag a flower onto a matching colour or an empty string. Flowers below it move too. Grab the bottom one to move it alone. Fill each string with its own colour. Use + strings for storage. Hidden flowers open at the bottom.'),tr('Értem','OK'))
 }
 $('selectLevel').onclick=()=>{if(!busy){cancelDrag();modesPage()}};
+function shuffleRemaining(){
+ const a=current(),active=a.rows.flatMap((x,k)=>x===null?[]:[k]);
+ const pool=a.rows.flatMap((x,i)=>[...(x||'')].map((c,k)=>[c,last(ids)[i][k]]));
+ // Leave an empty spare, keep unopened pots and the completed string history intact.
+ for(let attempt=0;attempt<80;attempt++){
+  const order=mix(active.filter(k=>k<n)),spares=active.filter(k=>k>=n);
+  const buffer=spares.pop(),pieces=mix(pool),b={slots:a.slots.slice(),rows:a.rows.map(x=>x===null?null:''),won:a.won};
+  const perm=a.rows.map(()=>[]);
+  const put=k=>{const [c,num]=pieces.pop();b.rows[k]+=c;perm[k].push(num)};
+  const targets=order.concat(spares);
+  if(pieces.length>targets.length*h)targets.push(buffer);
+  for(const k of mix(targets))if(pieces.length)put(k);
+  while(pieces.length){
+   const choices=targets.filter(k=>b.rows[k].length<h);
+   put(choices[Math.floor(Math.random()*choices.length)])
+  }
+  if(order.some(k=>b.rows[k]===deck[a.slots[k]][0].repeat(h))||b.rows.every((x,k)=>x===a.rows[k]))continue;
+  if(!b.rows.some((x,i)=>x&&b.rows.some((y,j)=>j!==i&&y!=null&&y.length<h&&(!y||last(y)===last(x)))))continue;
+  perm.forEach(row=>{if(row.length)seen.add(last(row))});
+  b.shuffled=perm;states.push(b);ids.push(perm);
+  return draw(tr('A megmaradt virágokat összekevertük.','Remaining flowers shuffled.'))
+ }
+ draw(tr('Most nincs másik kiosztás.','No other layout available.'))
+}
 function confirmDeal(shuffle){
  if(busy)return;cancelDrag();
  const label=shuffle?tr('Keverés','Shuffle'):tr('Újra','Restart');
- choosePage(label,'<p>'+ (shuffle?tr('Új kiosztást kérsz? Az eddigi lépések elvesznek.','Shuffle this level? Your current moves will be lost.'):tr('Elölről kezded ugyanezt a kiosztást?','Start this layout again?'))+'</p><button class="mode accept">'+label+'</button>',()=>picker.close());
- picker.querySelector('.accept').onclick=()=>{picker.close();start(id,null,shuffle?null:deal)};
+ choosePage(label,'<p>'+ (shuffle?tr('Összekevered a megmaradt virágokat? Az elkészült füzérek megmaradnak.','Shuffle the remaining flowers? Completed strings will stay.'):tr('Elölről kezded ugyanezt a kiosztást?','Start this layout again?'))+'</p><button class="mode accept">'+label+'</button>',()=>picker.close());
+ picker.querySelector('.accept').onclick=()=>{picker.close();if(shuffle)shuffleRemaining();else start(id,null,deal)};
  picker.querySelector('.back').focus()
 }
 const icons={
