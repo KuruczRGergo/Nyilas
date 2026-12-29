@@ -54,7 +54,7 @@ const status=document.getElementById('offline');status.textContent=words.prepari
 try{
 await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
 await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
-const cache=await caches.open('nyilas-v23-flowers-menu');
+const cache=await caches.open('nyilas-v23-flowers-direct1');
 if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','virag.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','more.js','friends.webp','lang.js','levels.js','ui.js','kert.mp3'].map(f=>cache.match(f)))).every(Boolean))throw Error();
 status.textContent=words.ready
 }catch{status.textContent=words.unavailable}

@@ -1,11 +1,11 @@
-const name='nyilas-v23-flowers-menu',files=['index.html','nyilas.html','sudoku.html','memoria.html','virag.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','more.js','friends.webp','lang.js','levels.js','ui.js','kert.mp3'];
+const name='nyilas-v23-flowers-direct1',files=['index.html','nyilas.html','sudoku.html','memoria.html','virag.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','more.js','friends.webp','lang.js','levels.js','ui.js','kert.mp3'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name);
  await c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})));
  await self.skipWaiting()
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
- for(const k of await caches.keys())if(k!==name&&(/^nyilas-v\d+(-flowers|-fox|-flowers-menu)?$/.test(k)||k==='jatek-v4'))await caches.delete(k);
+ for(const k of await caches.keys())if(k!==name&&(/^nyilas-v\d+(-flowers|-fox|-flowers-direct1)?$/.test(k)||k==='jatek-v4'))await caches.delete(k);
  const oldPages=await self.clients.matchAll({type:'window'});
  await self.clients.claim();
  void Promise.allSettled(oldPages.filter(p=>p.url.startsWith(self.registration.scope)&&p.visibilityState==='visible').map(p=>p.navigate(p.url)))
