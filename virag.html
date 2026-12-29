@@ -19,10 +19,11 @@ const board=$('board'),shelf=$('shelf'),key='virag-flow2',quiet=matchMedia('(pre
 let id,n,h,deck,states,guide,drag,busy=false;
 const current=()=>states[states.length-1],last=x=>x[x.length-1];
 function run(x){let m=1;while(m<x.length&&x[x.length-1-m]===last(x))m++;return m}
-function advance(a,i,j){
+function advance(a,i,j,size){
  const x=a.rows[i],y=a.rows[j];
- if(!x||i===j||y==null||y.length>=h||y&&last(y)!==last(x))return;
- const m=run(x);if(m+y.length>h)return;
+ if(!x||i===j||y==null||y.length>=h)return;
+ const m=size??run(x);
+ if(m<1||m>x.length||m+y.length>h||y&&last(y)!==x[x.length-m])return;
  const b={slots:a.slots.slice(),rows:a.rows.slice(),won:a.won};
  b.rows[i]=x.slice(0,-m);b.rows[j]+=x.slice(-m);
  if(j<n&&b.rows[j]===deck[a.slots[j]][0].repeat(h)){
@@ -60,7 +61,7 @@ function draw(note=''){
   return '<button class="rope" data-i="'+i+'" aria-label="'+(i+1)+'. füzér"><span class="pot" style="--c:'+colors[c]+'">'+(i===n?'+':flower(c))+'</span>'+[...x].map((f,k)=>flower(id>=16&&k>0&&k<x.length-run(x)&&(k+a.slots[i])%3===0?'?':f)).join('')+'</button>'
  }).join('');
  $('undo').disabled=states.length===1;
- $('msg').textContent=note||'Húzd a virágot azonosra vagy üres szálra! Egy füzér: '+h+' virág.'
+ $('msg').textContent=note||'A virággal az alatta lévők is mennek. Színt színre vagy üresre! Egy füzér: '+h+' virág.'
 }
 function modal(t,d,label,fn){
  $('title').textContent=t;$('desc').textContent=d;$('ok').textContent=label;$('ok').onclick=()=>{$('popup').close();fn?.()};$('popup').oncancel=e=>e.preventDefault();$('popup').showModal()
@@ -76,9 +77,9 @@ function ghost(rect,html){
  let el=document.createElement('div');el.className='ghost';el.innerHTML=html;
  Object.assign(el.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});document.body.append(el);return el
 }
-async function play(i,j){
+async function play(i,j,size){
  if(busy)return;
- const a=current(),b=advance(a,i,j);
+ const a=current(),b=advance(a,i,j,size);
  if(!b)return draw('Ide most nem fér, vagy más virág van alul.');
  states.push(b);
  if(b.won===a.won)return draw();
@@ -121,27 +122,33 @@ board.onpointerdown=e=>{
  const i=+el.dataset.i,a=current(),x=a.rows[i];if(!x)return;
  e.preventDefault();board.setPointerCapture(e.pointerId);
  board.querySelectorAll('.target,.picked').forEach(t=>t.classList.remove('target','picked'));
- const nodes=Array.from(el.children).slice(-run(x)).map(svg=>{
+ const grabbed=e.target.closest('svg');
+ let index=Array.from(el.children).indexOf(grabbed)-1;
+ if(index<0)index=x.length-1;
+ if(el.children[index+1].querySelector('text')){ $('msg').textContent='A kérdőjeles virágot előbb fedd fel!';return }
+ while(index>0&&x[index-1]===x[index]&&!el.children[index].querySelector('text'))index--;
+ const size=x.length-index;
+ const nodes=Array.from(el.children).slice(-size).map(svg=>{
   const g=ghost(svg.getBoundingClientRect(),svg.outerHTML);svg.classList.add('moving');return g
  });
  const top=nodes[0].getBoundingClientRect(),bottom=last(nodes).getBoundingClientRect();
- drag={top:top.top,bottom:bottom.bottom,left:top.left,right:top.right,pointer:e.pointerId,x:e.clientX,y:e.clientY,i,nodes};
- Array.from(board.children).forEach((t,j)=>t.classList.toggle('target',!!advance(a,i,j)));
+ drag={size,top:top.top,bottom:bottom.bottom,left:top.left,right:top.right,pointer:e.pointerId,x:e.clientX,y:e.clientY,i,nodes};
+ Array.from(board.children).forEach((t,j)=>t.classList.toggle('target',!!advance(a,i,j,size)));
  track(e)
 };
 board.onpointermove=track;
 board.onpointerup=e=>{
  if(!drag||drag.pointer!==e.pointerId)return;
- track(e);const {i,j,nodes}=drag;
- if(i!==j&&j>=0&&j<=n&&advance(current(),i,j)){cancelDrag();play(i,j);return}
+ track(e);const {i,j,nodes,size}=drag;
+ if(i!==j&&j>=0&&j<=n&&advance(current(),i,j,size)){cancelDrag();play(i,j,size);return}
  const a=current(),y=a.rows[j];
- if(i!==j&&y!=null)$('msg').textContent=y.length+run(a.rows[i])>h?'A teljes csoport nem fér el. Válassz másik szálat!':'Csak azonos virágra vagy üres szálra húzhatod.';
+ if(i!==j&&y!=null)$('msg').textContent=y.length+size>h?'A teljes csoport nem fér el. Válassz másik szálat!':'Csak azonos virágra vagy üres szálra húzhatod.';
  drag.pointer=null;
  const old=drag;
  Promise.all(nodes.map(el=>animate(el,[{transform:el.style.transform},{transform:'translate(0,0)'}],180))).then(()=>{if(old===drag)cancelDrag()})
 };
 board.onpointercancel=window.onblur=cancelDrag;board.onlostpointercapture=e=>{if(drag?.pointer===e.pointerId)cancelDrag()};
-$('help').onclick=()=>modal('Hogyan játssz?','Húzd a füzér alját egy ugyanilyen virágra vagy a + jelű üres szálra. Az alsó egyforma virágok csak együtt mozgathatók. Ha nincs elég hely, visszaugranak. Ha '+h+' virág egyezik a cserép mintájával, a füzér a polcra kerül. Még '+Math.max(0,deck.length-n-current().won.length)+' érkezik oldalról.'+(id>=16?' A kérdőjel alul felfedi a virágot.':''),'Értem');
+$('help').onclick=()=>modal('Hogyan játssz?','Húzd a füzér alját egy ugyanilyen virágra vagy a + jelű üres szálra. A megfogott virággal az alatta lévők is mennek, akár más színűek is. A megfogott színnek kell egyeznie a cél alsó virágával. Ha nincs elég hely, visszaugranak. Ha '+h+' virág egyezik a cserép mintájával, a füzér a polcra kerül. Még '+Math.max(0,deck.length-n-current().won.length)+' érkezik oldalról.'+(id>=16?' A kérdőjel alul felfedi a virágot.':''),'Értem');
 $('undo').onclick=()=>{if(busy)return;cancelDrag();if(states.length>1)states.pop();draw()};
 $('hint').onclick=()=>{
  if(busy)return;cancelDrag();const pair=guide.get(JSON.stringify(current()));
