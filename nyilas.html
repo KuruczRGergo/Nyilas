@@ -50,10 +50,16 @@ button:active{transform:scale(.95)}
 <p id="msg" aria-live="polite"></p>
 <button class="g" id="zoom">2×</button> <button class="g" id="tip">Tipp</button> <button class="g" id="go">Újrakezdem</button>
 </main>
-<script src="boards.js"></script><script src="levels.js"></script><script>
+<script src="boards.js"></script><script src="more.js"></script><script src="levels.js"></script><script>
 const D=[[0,-1],[1,0],[0,1],[-1,0]];
 let level=1,W,H,occ,A,lives,left;
-const pool=boards.filter(([w])=>(w<16?0:w<18?1:2)===difficulty);
+const inMode=([w])=>(w<16?0:w<18?1:2)===difficulty;
+const classic=boards.filter(inMode),fresh=extraBoards.filter(inMode);
+const pool=[];
+for(let i=0;i<Math.max(classic.length,fresh.length);i++){
+ if(classic[i])pool.push(classic[i]);
+ if(fresh[i])pool.push(fresh[i])
+}
 level=restored?.level||1;
 const $=id=>document.getElementById(id),R=n=>Math.random()*n|0;
 const inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
@@ -115,6 +121,7 @@ function tap(ev){
  }
 }
 function out(a,e){
+ if(still||matchMedia('(prefers-reduced-motion: reduce)').matches){e.remove();return}
  const[l,h,glow,head]=e.children,[x,y]=a.c.at(-1),[dx,dy]=D[a.d],far=W+H,len=a.c.length-1;
  l.setAttribute('d',path([...a.c,[x+dx*far,y+dy*far]]));l.style.strokeDasharray=len+' 999';glow.remove();head.remove();
  let t0;requestAnimationFrame(function f(t){t0??=t;const k=(t-t0)*.03;

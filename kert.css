@@ -138,3 +138,27 @@ header strong{line-height:1.05;font-size:22px;padding:4px 20px}
  #choose{padding:10px 14px;max-height:86dvh}
  #choose button.g{margin:7px auto;padding:4px}
 }
+dialog{max-height:calc(100dvh - 92px);overscroll-behavior:contain}
+.home dialog{width:320px}
+.home dialog h2,.guide h2{margin:0 0 12px}
+#fxValue{color:#00655f;font-weight:700}
+.saved{font-size:15px;margin-bottom:8px}
+.home dialog form{margin-top:14px}
+#choose .help{display:block;color:#065f60;margin:6px auto 0;text-decoration:underline;text-underline-offset:3px}
+#choose .back{min-height:44px}
+.guide{width:315px;padding:20px;line-height:1.38;color:#332337}
+.guide p{text-align:left;margin:12px 0;font-size:17px}
+.guide div{border-radius:15px;background:#fff9e9;box-shadow:inset 0 0 0 2px #e6bb7c;display:flex;align-items:center;justify-content:center;min-height:74px}
+.arrowDemo{gap:36px;font-size:40px;color:#c4402d}
+.arrowDemo i{font-style:normal;color:#1868be}
+.pairDemo{gap:8px}
+.pairDemo b{background:url(pets.png) 0 0/400% 400%;width:54px;height:54px;border:2px solid #6c9438;border-radius:12px}
+.pairDemo b:last-child{background:linear-gradient(#d764ef,#781494);border-color:#a03dac;color:gold;font-size:32px;line-height:54px}
+.numDemo{font-weight:bold;font-size:clamp(17px,5.6vw,24px);white-space:pre;word-spacing:2px}
+.numDemo b{background:#ffcf54;padding:2px 6px;border-radius:6px}
+@media (orientation:landscape) and (max-height:600px){
+ .memoria #m.many{max-width:min(95%,89dvh)}
+ .memoria #m.many b{font-size:min(7dvh,30px)}
+ .home main{width:49dvh}
+}
+.arrowDemo i{transform:rotate(-90deg)}

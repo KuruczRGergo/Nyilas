@@ -1,4 +1,16 @@
-let quiet=false,still=false,ac;
+let quiet=false,still=false,ac,fxVolume=50;
+try{fxVolume=Number(localStorage.gardenFX??50)}catch{}
+const fx=document.querySelector('#fx');
+if(fx){
+ fx.value=fxVolume;
+ const setFX=()=>{
+  fxVolume=Number(fx.value);
+  document.querySelector('#fxValue').textContent=fxVolume?fxVolume+'%':'kikapcsolva';
+  try{localStorage.gardenFX=fxVolume}catch{}
+ };
+ setFX();fx.oninput=setFX;
+ fx.onchange=playEffect
+}
 const embedded=window.frameElement?.id==='gardenGame';
 if(embedded){ac=parent.gardenAudio.context();document.body.style.padding='5px 0 6px'}
 try{quiet=localStorage.quiet==='1';still=localStorage.still==='1'}catch{}
@@ -15,10 +27,13 @@ if(document.querySelector('#settings')){
  const motion=document.querySelector('#motion');motion.checked=still;motion.onchange=()=>{still=motion.checked;prefs()}
 }
 document.addEventListener('click',e=>{
- if(quiet||!e.target.closest('button,#b'))return;
- try{ac??=new AudioContext();ac.resume();let o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
- o.connect(v);v.connect(ac.destination);o.frequency.setValueAtTime(580,t);o.frequency.exponentialRampToValueAtTime(190,t+.06);v.gain.setValueAtTime(.055,t);v.gain.exponentialRampToValueAtTime(.001,t+.08);o.start();o.stop(t+.09)}catch{}
+ if(e.target.closest('button,#b'))playEffect()
 });
+function playEffect(){
+ if(quiet||!fxVolume)return;
+ try{ac??=new AudioContext();ac.resume();let o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
+ o.connect(v);v.connect(ac.destination);o.frequency.setValueAtTime(580,t);o.frequency.exponentialRampToValueAtTime(190,t+.06);v.gain.setValueAtTime(.055*fxVolume/50,t);v.gain.exponentialRampToValueAtTime(.001,t+.08);o.start();o.stop(t+.09)}catch{}
+}
 function win(){
  if(still||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  for(let i=0;i<42;i++){let b=document.createElement('i');b.textContent='★';b.style.cssText='position:fixed;z-index:9;pointer-events:none;top:-40px;left:'+Math.random()*98+'%;font-size:26px;color:'+['gold','coral','turquoise'][i%3];document.body.append(b);b.animate([{transform:'translateY(0)'},{transform:'translateY(110vh) rotate(400deg)'}],{duration:1200+Math.random()*900,delay:Math.random()*450}).onfinish=()=>b.remove()}
@@ -28,8 +43,8 @@ const status=document.getElementById('offline');status.textContent='Előkészít
 try{
 await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
 await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
-const cache=await caches.open('nyilas-v18');
-if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','levels.js','ui.js','kert.mp3'].map(f=>cache.match(f)))).every(Boolean))throw Error();
+const cache=await caches.open('nyilas-v19');
+if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','more.js','friends.webp','levels.js','ui.js','kert.mp3'].map(f=>cache.match(f)))).every(Boolean))throw Error();
 status.textContent='✓ Offline is játszható'
 }catch{status.textContent='Az offline mentés nem ellenőrizhető. Nyisd meg újra internetkapcsolattal.'}
 })();

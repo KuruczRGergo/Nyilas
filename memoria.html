@@ -64,7 +64,7 @@ button:active{transform:scale(.95)}
 </main>
 <script src="levels.js"></script><script>
 const $=id=>document.getElementById(id);
-const shapes=['Róka','Panda','Nyuszi','Kutya','Cica','Béka','Bagoly','Medve','Koala','Csibe','Elefánt','Malac','Majom','Oroszlán','Mosómedve','Katica','Pillangó','Teknős'];
+const shapes=['Róka','Panda','Nyuszi','Kutya','Cica','Béka','Bagoly','Medve','Koala','Csibe','Elefánt','Malac','Majom','Oroszlán','Mosómedve','Katica','Pillangó','Teknős','Zsiráf','Zebra','Rák','Bálna','Méhecske','Polip','Süni','Bárány','Flamingó','Tigris','Pingvin','Mókus','Tehén','Kiskacsa'];
 // Each animal occupies a different rectangle in the original illustration.
 const bounds=[
  [13,14,310,318],[320,16,625,318],[630,6,923,321],[928,24,1253,321],
@@ -73,7 +73,12 @@ const bounds=[
  [1,934,321,1249],[323,932,628,1249],[630,938,945,1249],[948,938,1251,1251]
 ];
 function portrait(v){
- if(v>=16)return '<span class="extra" aria-hidden="true">'+(v===16?'🦋':'🐢')+'</span>';
+ if(v>=16){
+  const k=v-16;
+  const cuts=[0,318,626,942,1254],rows=[0,318,627,941,1254];
+  const col=k%4,row=k>>2,x=cuts[col],y=rows[row],w=cuts[col+1]-x,h=rows[row+1]-y;
+  return `<span aria-hidden="true"><img alt="" draggable="false" src="friends.webp" style="width:${125400/w}%;height:${125400/h}%;left:-${x*100/w}%;top:-${y*100/h}%"></span>`
+ }
  const [x,y,right,bottom]=bounds[v],w=right-x,h=bottom-y,scale=95/Math.max(w,h);
  return `<span aria-hidden="true" style="width:${w*scale}%;height:${h*scale}%"><img alt="" draggable="false" src="pets.png" style="width:${125400/w}%;height:${125400/h}%;left:-${x*100/w}%;top:-${y*100/h}%"></span>`
 }
@@ -81,7 +86,13 @@ let game,turned=[],timer;
 function save(){try{localStorage.setItem(slot,JSON.stringify(game))}catch{}}
 function start(level){
  clearTimeout(timer);turned=[];
- const ids=Array.from({length:[6,12,18][difficulty]},(_,i)=>(i+level-1)%18);
+ const choices=shapes.map((_,i)=>i);
+ for(let i=choices.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [choices[i],choices[j]]=[choices[j],choices[i]]
+ }
+ choices.splice(Math.max(choices.indexOf(9),choices.indexOf(31)),1);
+ const ids=choices.slice(0,[6,12,18][difficulty]);
  const cards=ids.concat(ids);
  for(let i=cards.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}
  game={level,cards,done:[],tries:0};save();draw()
