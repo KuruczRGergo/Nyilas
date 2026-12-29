@@ -54,7 +54,7 @@ const status=document.getElementById('offline');status.textContent=words.prepari
 try{
 await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
 await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
-const cache=await caches.open('nyilas-v22');
+const cache=await caches.open('nyilas-v23');
 if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','more.js','friends.webp','lang.js','levels.js','ui.js','kert.mp3'].map(f=>cache.match(f)))).every(Boolean))throw Error();
 status.textContent=words.ready
 }catch{status.textContent=words.unavailable}
@@ -204,4 +204,24 @@ function celebrate(title,subtitle){
   history.pushState({garden:true},'','#'+a.getAttribute('href').split('.')[0]);route()
  });
  window.addEventListener('popstate',route);route()
+})();
+
+(()=>{
+ if(window.top!==window.self)return;
+ const sideways=matchMedia('(orientation: landscape) and (pointer: coarse)');
+ const notice=document.createElement('dialog');
+ notice.id='portraitNotice';
+ notice.setAttribute('aria-labelledby','rotateText');
+ notice.innerHTML='<img src="roka-180.png" alt=""><strong id="rotateText"></strong>';
+ notice.lastElementChild.textContent=document.documentElement.lang==='en'
+   ? 'Turn your device upright to play!' : 'Fordítsd vissza a készüléket álló helyzetbe!';
+ notice.addEventListener('cancel',e=>e.preventDefault());
+ document.body.append(notice);
+ function syncOrientation(){
+  if(sideways.matches && !notice.open)notice.showModal();
+  else if(!sideways.matches && notice.open)notice.close();
+ }
+ sideways.addEventListener('change',syncOrientation);
+ window.addEventListener('pageshow',syncOrientation);
+ syncOrientation();
 })();
