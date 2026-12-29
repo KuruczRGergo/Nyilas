@@ -13,12 +13,33 @@ h1,header a,header button,footer button{background:linear-gradient(#2fe1da,#0089
 #shelf .bloom svg:nth-child(2){left:45%}#shelf .bloom svg:last-child{left:22%;top:0}
 dialog{touch-action:pan-y;overscroll-behavior:contain}
 @media(max-height:630px){main{gap:7px}#msg{min-height:38px;font-size:12px}#shelf{height:38px;overflow:hidden}#shelf svg,#shelf span,.bloom{max-height:18px;font-size:18px}section{padding:4px}nav{padding:0 5px}#next svg{height:20px}}
-html.inGarden,html.inGarden body{background:transparent}html.inGarden main{padding-block:8px 13px}body.still .rope{transition:none}</style><svg width="0" height="0" style="position:absolute"><defs><radialGradient id="p0" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ffcc21"/><stop offset=".66" stop-color="#ffcc21"/><stop offset="1" stop-color="#dc7200"/></radialGradient><radialGradient id="p1" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#49baff"/><stop offset=".66" stop-color="#49baff"/><stop offset="1" stop-color="#0743b4"/></radialGradient><radialGradient id="p2" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ff629c"/><stop offset=".66" stop-color="#ff629c"/><stop offset="1" stop-color="#b50056"/></radialGradient><radialGradient id="p3" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#3bd96c"/><stop offset=".66" stop-color="#3bd96c"/><stop offset="1" stop-color="#007035"/></radialGradient><radialGradient id="p4" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#b579ff"/><stop offset=".66" stop-color="#b579ff"/><stop offset="1" stop-color="#672bbb"/></radialGradient><radialGradient id="p5" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ff8239"/><stop offset=".66" stop-color="#ff8239"/><stop offset="1" stop-color="#c42d02"/></radialGradient><radialGradient id="p6" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#23ded6"/><stop offset=".66" stop-color="#23ded6"/><stop offset="1" stop-color="#00827e"/></radialGradient><radialGradient id="p7" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#cc436a"/><stop offset=".66" stop-color="#cc436a"/><stop offset="1" stop-color="#700332"/></radialGradient></defs></svg>
-<main><header><a href="./" aria-label="Főmenü"><svg viewBox="0 0 24 24"><path fill="white" d="M1 11 12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1z"/></svg></a><h1>Virágfüzér</h1><button id="help">?</button></header>
-<nav><select id="difficulty" aria-label="Nehézség"><option>Kezdő</option><option>Közepes</option><option>Haladó</option></select><select id="level" aria-label="Pálya"></select><span id="score"></span></nav>
+html.inGarden,html.inGarden body{background:transparent}html.inGarden main{padding-block:8px 13px}body.still .rope{transition:none}[hidden]{display:none!important}
+#choose{width:min(316px,92vw);padding:18px 15px 10px;background:linear-gradient(#fff9e8,#ffe4b9);box-shadow:0 10px 24px #25160166;max-height:90dvh;overflow:auto}
+#choose h2,#choose p{margin:0 0 10px}
+.mode{display:block;width:94%;margin:12px auto;font-size:19px;font-weight:900;padding:8px;line-height:1.2}
+.mode, .grid b,#selectLevel{background:linear-gradient(#2fe1da,#008986 51%,#004e59);color:white;border:2px solid #fff4ca;box-shadow:0 4px #003d47;text-shadow:0 2px 3px #003137}
+.mode small{display:block;font:600 14px system-ui}
+.link{display:block;margin:auto;background:none;color:#065f60;border:none;box-shadow:none;text-shadow:none;text-decoration:underline}
+.link.back{color:#603910;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 0;margin:16px 0}
+.grid button{padding:0;background:none;border:0;box-shadow:none;text-shadow:none}
+.grid b{position:relative;display:grid;place-items:center;width:49px;aspect-ratio:1;border-radius:100%;margin:auto;font-size:21px}
+.grid i{position:absolute;right:-5px;bottom:-3px;background:#ffe9b0;color:#864618;text-shadow:none;font-size:12px;font-style:normal;padding:3px;border-radius:50%}
+.grid span{display:block;margin-top:6px;color:#dc8100;letter-spacing:1px;font-size:16px}
+.grid em{color:#956737;font-style:normal}
+nav{padding:3px 12px 6px 4px;font-size:16px}#selectLevel{font-size:15px;min-height:38px;padding:5px 12px}
+footer button{padding:4px 1px 5px;font-size:clamp(12px,3.55vw,16px);border-radius:19px}
+footer svg{display:block;margin:0 auto 2px;width:21px;height:21px;stroke:#fff8df;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;fill:none;filter:drop-shadow(0 2px 1px #003d47)}
+#msg{min-height:0}#msg:empty{display:none}
+#msg:not(:empty){position:absolute;bottom:calc(100% + 4px);left:3%;width:94%;z-index:3;background:#fff2ce;border-radius:15px;padding:7px;box-shadow:0 2px 6px #5a310c66}
+section{position:relative}
+@media(max-height:630px){footer svg{height:16px}#choose{padding:9px}.mode{margin:8px auto}}
+#msg{pointer-events:none}</style><svg width="0" height="0" style="position:absolute"><defs><radialGradient id="p0" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ffcc21"/><stop offset=".66" stop-color="#ffcc21"/><stop offset="1" stop-color="#dc7200"/></radialGradient><radialGradient id="p1" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#49baff"/><stop offset=".66" stop-color="#49baff"/><stop offset="1" stop-color="#0743b4"/></radialGradient><radialGradient id="p2" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ff629c"/><stop offset=".66" stop-color="#ff629c"/><stop offset="1" stop-color="#b50056"/></radialGradient><radialGradient id="p3" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#3bd96c"/><stop offset=".66" stop-color="#3bd96c"/><stop offset="1" stop-color="#007035"/></radialGradient><radialGradient id="p4" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#b579ff"/><stop offset=".66" stop-color="#b579ff"/><stop offset="1" stop-color="#672bbb"/></radialGradient><radialGradient id="p5" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ff8239"/><stop offset=".66" stop-color="#ff8239"/><stop offset="1" stop-color="#c42d02"/></radialGradient><radialGradient id="p6" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#23ded6"/><stop offset=".66" stop-color="#23ded6"/><stop offset="1" stop-color="#00827e"/></radialGradient><radialGradient id="p7" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#cc436a"/><stop offset=".66" stop-color="#cc436a"/><stop offset="1" stop-color="#700332"/></radialGradient></defs></svg>
+<main hidden><header><a href="./" aria-label="Főmenü"><svg viewBox="0 0 24 24"><path fill="white" d="M1 11 12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1z"/></svg></a><h1>Virágfüzér</h1><button id="help">?</button></header>
+<nav><button id="selectLevel"></button><span id="score"></span></nav>
 <section><div id="shelf"></div><div id="next"></div><div id="board"></div><div id="msg" aria-live="polite"></div></section>
 <footer><button id="undo">Vissza</button><button id="hint">Tipp</button><button id="reset">Újra</button><button id="shuffle">Keverés</button></footer></main>
-<dialog id="popup"><img src="roka-180.png" alt=""><h2 id="title"></h2><p id="desc"></p><button id="ok"></button></dialog>
+<dialog id="choose"></dialog><dialog id="popup"><img src="roka-180.png" alt=""><h2 id="title"></h2><p id="desc"></p><button id="ok"></button></dialog>
 <script>
 const $=id=>document.getElementById(id),colors=['#ffad09','#2699ed','#ea4984','#26ad72','#9555df','#ff6831','#02bdb9','#99365b','#d2a468'];
 const en=(()=>{try{return (localStorage.getItem('kert.language')|| (window.frameElement?parent.document.documentElement.lang:'hu'))==='en'}catch{return false}})();
@@ -28,8 +49,6 @@ if(en){
  document.title='Flower Sort · Játékoskert';
  document.querySelector('h1').textContent='Flower Sort';
  document.querySelector('header a').ariaLabel='Home';
- $('difficulty').ariaLabel='Difficulty';$('level').ariaLabel='Level';
- Array.from($('difficulty').options).forEach((el,k)=>el.textContent=['Easy','Medium','Hard'][k]);
  for(const [key,text] of Object.entries({undo:'Undo',hint:'Hint',reset:'Restart',shuffle:'Shuffle'}))$(key).textContent=text
 }
 try{document.body.classList.toggle('still',localStorage.still==='1')}catch{}
@@ -152,7 +171,7 @@ function start(v,saved,layout){
   for(let k=1;k<states.length;k++)trackMove(states[k-1],states[k]);
   bloom=[]
  }
- $('difficulty').selectedIndex=Math.floor(id/8);$('level').selectedIndex=id%8;
+ $('selectLevel').textContent=modes[Math.floor(id/8)]+' · '+levelName(id)+' ▾';
  shelf.style.setProperty('--cols',Math.min(14,Math.ceil(deck.length/(deck.length>14?2:1))));
  shelf.style.setProperty('--size',deck.length>14?'22px':'32px');
  board.style.setProperty('--h',h);draw();finish()
@@ -163,7 +182,7 @@ function bouquet(c){
 function draw(note=''){
  const a=current();
  deal.seen=[...seen];
- try{localStorage.setItem(key,JSON.stringify([id,states,deal]))}catch{}
+ save();
  $('score').textContent=a.won.length+'/'+deck.length+tr(' kész',' done');
  shelf.innerHTML=deck.map((_,k)=>k<a.won.length?bouquet(a.won[k]):'<span>✿</span>').join('');
  const next=deck[n+a.won.length];
@@ -180,14 +199,21 @@ function draw(note=''){
  bloom=[];
  if(a.won.length<deck.length&&!possible(a))note=tr('Nincs több szabályos lépés. Koppints a Vissza gombra!','No moves left. Tap Undo.');
  $('undo').disabled=states.length===1;
- $('msg').textContent=note||tr('A virággal az alatta lévők is mennek. Színt színre vagy üresre! Egy füzér: ','Drag onto a match or an empty string. Each string holds ')+h+tr(' virág.',' flowers.')
+ $('msg').textContent=note;
+ clearTimeout(draw.timer);
+ if(note&&possible(a))draw.timer=setTimeout(()=>$('msg').textContent='',2500)
+
 }
 function modal(t,d,label,fn){
  $('title').textContent=t;$('desc').textContent=d;$('ok').textContent=label;$('ok').onclick=()=>{$('popup').close();fn?.()};$('popup').oncancel=e=>e.preventDefault();$('popup').showModal()
 }
 function finish(){
  const moves=states.length-1,stars=moves<=par?3:moves<=Math.ceil(par*1.35)?2:1;
- if(current().won.length===deck.length)modal('⭐'.repeat(stars)+tr('\nMinden cserép kivirágzott!','\nEvery pot has bloomed!'),deck.length+tr(' füzért gyűjtöttél ',' strings in ')+moves+tr(' lépésből. A háromcsillagos cél legfeljebb ',' moves. Three stars for at most ')+par+tr(' lépés.',' moves.'),id===23?tr('Első pálya','First level'):tr('Következő pálya','Next level'),()=>start((id+1)%24))
+ if(current().won.length!==deck.length)return;
+ write('best'+id,Math.max(stars,read('best'+id)||0));
+ modal('⭐'.repeat(stars)+tr('\nMinden cserép kivirágzott!','\nEvery pot has bloomed!'),deck.length+tr(' füzért gyűjtöttél ',' strings in ')+moves+tr(' lépésből. A háromcsillagos cél legfeljebb ',' moves. Three stars for at most ')+par+tr(' lépés.',' moves.'),id%8===7?tr('Pályák','Levels'):tr('Következő pálya','Next level'),()=>id%8===7?(main.hidden=true,levelsPage(Math.floor(id/8))):launch(id+1));
+ animate($('popup').querySelector('img'),[{transform:'scale(.6) rotate(-12deg)'},{transform:'scale(1.12) rotate(6deg)'},{transform:'scale(1)'}],550)
+
 }
 function animate(el,frames,duration){
  if(quiet.matches||document.body.classList.contains("still")||!el.animate)return Promise.resolve();
@@ -280,8 +306,48 @@ board.onpointerup=e=>{
 board.onpointercancel=window.onblur=cancelDrag;board.onlostpointercapture=e=>{if(drag?.pointer===e.pointerId)cancelDrag()};
 $('help').onclick=()=>en?modal('How to play','Drag a flower and everything below it to a matching flower or an empty string. Grab the last flower to move just one. Match all '+h+' flowers to the pot. Use + strings for storage. Some pots arrive later. Restart repeats the layout. Shuffle deals a new one. Three stars for up to '+par+' moves.','OK'):modal('Hogyan játssz?','Néhány színhez később jön a cserép. Használd a két + szálat. A vége felé egy harmadik is érkezik néhány virággal. Az Újra ugyanazt a pályát indítja, a Keverés újat ad. A megfogott virággal az alatta lévők is mennek, akár más színűek is. A megfogott színnek kell egyeznie a cél alsó virágával. Ha nincs elég hely, visszaugranak. Ha '+h+' virág egyezik a szál színével és a cserép mintájával, a füzér a polcra kerül. Még '+Math.max(0,deck.length-n-current().won.length)+' érkezik oldalról.'+(id>=8?' A kérdőjel legalul felfedi a virágot.':'')+' Egy virághoz a legalsót fogd meg. Három csillaghoz legfeljebb '+par+' lépés kell.','Értem');
 $('undo').onclick=()=>{if(busy)return;cancelDrag();if(states.length>1){states.pop();ids.pop()}draw()};
+function findMove(){
+ const a=current(),known=guide.get(JSON.stringify(a));
+ if(known)return known;
+ const visited=new Set(states.slice(-10).map(s=>JSON.stringify(s)));
+ let queue=[{a,first:null}],best=null,rank=-Infinity;
+ for(let depth=0;depth<4;depth++){
+  const more=[];
+  for(const node of queue){
+   const b=node.a;
+   for(let i=0;i<b.rows.length;i++){
+    const x=b.rows[i];if(!x)continue;
+    for(let m=1;m<=x.length;m++){
+     if(!depth&&hidden(last(ids)[i][x.length-m]))continue;
+     for(let j=0;j<b.rows.length;j++){
+      const c=advance(b,i,j,m);if(!c)continue;
+      const hash=JSON.stringify(c);
+      if(visited.has(hash))continue;
+      visited.add(hash);
+      const first=node.first||[i,j,m];
+      if(guide.has(hash)||c.won.length===deck.length)return first;
+      let score=100*(c.won.length-a.won.length);
+      c.rows.forEach((y,k)=>{
+       if(!y){if(y==='')score+=3;return}
+       if(k<n){
+        let correct=0;while(y[correct]===deck[c.slots[k]][0])correct++;
+        score+=correct*4
+       }
+       for(let r=1;r<y.length;r++)if(y[r]!==y[r-1])score-=3
+      });
+      score-=depth*1.5;
+      if(score>rank){rank=score;best=first}
+      more.push({a:c,score,first})
+     }
+    }
+   }
+  }
+  queue=more.sort((a,b)=>b.score-a.score).slice(0,22)
+ }
+ return best
+}
 $('hint').onclick=()=>{
- if(busy)return;cancelDrag();const pair=guide.get(JSON.stringify(current()));
+ if(busy)return;cancelDrag();const pair=findMove();
  if(!pair)return draw(tr('A biztos megoldáshoz lépj egyet vissza, majd kérj újra tippet.','Undo one move and ask for another hint.'));
  const [i,j]=pair,x=current().rows[i],m=pair[2]||run(x);
  let size=m;
@@ -291,10 +357,90 @@ $('hint').onclick=()=>{
  board.children[i].children[x.length-size+1].classList.add('mark');
  board.children[pair[0]].classList.add('picked');board.children[pair[1]].classList.add('target')
 };
-$('level').innerHTML=Array.from({length:8},(_,i)=>'<option>'+(i+1)+tr('. pálya</option>','</option>')).join('');
-$('level').onchange=()=>start($('difficulty').selectedIndex*8+$('level').selectedIndex);
-$('difficulty').onchange=()=>start($('difficulty').selectedIndex*8);
-$('reset').onclick=()=>start(id,null,deal);
-$('shuffle').onclick=()=>start(id);
-try{start(...JSON.parse(localStorage.getItem(key)))}catch{start(0)}
+const picker=$('choose'),main=document.querySelector('main');
+const modes=en?['Easy','Medium','Hard']:['Kezdő','Közepes','Haladó'];
+const levelName=v=>en?'Level '+(v%8+1):(v%8+1)+'. pálya';
+const baseKey='kert.virag.';
+const memory=new Map();
+function read(k){
+ if(memory.has(k))return memory.get(k);
+ try{return JSON.parse(localStorage.getItem(baseKey+k))}catch{return null}
+}
+function write(k,value){
+ memory.set(k,value);
+ try{localStorage.setItem(baseKey+k,JSON.stringify(value))}catch{}
+}
+function save(){
+ const d=Math.floor(id/8),complete=current().won.length===deck.length;
+ write('save'+id,complete?null:[id,states,deal]);
+ let slots=read('recent'+d)||[];
+ slots=slots.filter(v=>v!==id);
+ if(!complete&&states.length>1)slots.unshift(id);
+ write('recent'+d,slots)
+}
+function launch(v){
+ if(picker.open)picker.close();
+ main.hidden=false;
+ const slot=read('save'+v);
+ if(slot)try{start(...slot);return}catch{}
+ start(v)
+}
+function choosePage(title,html,back){
+ picker.innerHTML='<h2>'+title+'</h2>'+html+'<button class="link back">'+tr('Vissza','Back')+'</button>';
+ picker.querySelector('.back').onclick=back;
+ picker.oncancel=e=>{e.preventDefault();back()};
+ if(!picker.open)picker.showModal();
+ picker.scrollTop=0
+}
+function modesPage(){
+ const details=en?['5 flowers per string','6 flowers · hidden colours','7 flowers · more mysteries']:['5 virág szálanként','6 virág · rejtett színek','7 virág · több kérdőjel'];
+ choosePage(tr('Virágfüzér','Flower Sort'),'<p>'+tr('Válassz nehézséget!','Choose a difficulty!')+'</p>'+modes.map((label,d)=>'<button class="mode" data-d="'+d+'">'+label+'<small>'+details[d]+'</small></button>').join('')+'<button class="link rules">'+tr('Hogyan játssz?','How to play')+'</button>',()=>{if(main.hidden)homeLink.click();else picker.close()});
+ picker.querySelectorAll('.mode').forEach((el,d)=>el.onclick=()=>levelsPage(d));
+ picker.querySelector('.rules').onclick=()=>modal(tr('Hogyan játssz?','How to play'),tr('Húzd a virágot azonos színűre vagy üres szálra. Az alatta lévők vele mennek. Ha csak egyet vinnél, a legalsót fogd meg. Minden szálra a saját színét gyűjtsd. A + szálakon félretehetsz virágokat. A kérdőjel legalul felfedi a színt.','Drag a flower onto a matching colour or an empty string. Flowers below it move too. Grab the bottom one to move it alone. Fill each string with its own colour. Use + strings for storage. Hidden flowers open at the bottom.'),tr('Értem','OK'))
+}
+function levelsPage(d,fromPlay=false){
+ const recent=(read('recent'+d)||[])[0];
+ let html=recent!=null?'<button class="mode resume">'+tr('Folytatás','Continue')+' · '+levelName(recent)+'</button>':'';
+ html+='<p>'+tr('Válassz pályát!','Choose a level!')+'</p><div class="grid">';
+ for(let k=0;k<8;k++){
+  const v=8*d+k,stars=read('best'+v)||0,partial=read('save'+v)?.[1]?.length>1;
+  html+='<button data-v="'+v+'" aria-label="'+levelName(v)+' · '+stars+' '+tr('csillag','stars')+'"><b>'+(k+1)+(partial?'<i>▶</i>':'')+'</b><span>'+'★'.repeat(stars)+'<em>'+'☆'.repeat(3-stars)+'</em></span></button>'
+ }
+ html+='</div>';
+ if(fromPlay)html+='<button class="link modes">'+tr('Nehézségváltás','Change difficulty')+'</button>';
+ choosePage(modes[d],html,fromPlay?()=>picker.close():modesPage);
+ picker.querySelectorAll('[data-v]').forEach(el=>el.onclick=()=>launch(+el.dataset.v));
+ if(recent!=null)picker.querySelector('.resume').onclick=()=>launch(recent);
+ if(fromPlay)picker.querySelector('.modes').onclick=modesPage
+}
+$('selectLevel').onclick=()=>{if(!busy){cancelDrag();levelsPage(Math.floor(id/8),true)}};
+function confirmDeal(shuffle){
+ if(busy)return;cancelDrag();
+ const label=shuffle?tr('Keverés','Shuffle'):tr('Újra','Restart');
+ choosePage(label,'<p>'+ (shuffle?tr('Új kiosztást kérsz? Az eddigi lépések elvesznek.','Shuffle this level? Your current moves will be lost.'):tr('Elölről kezded ugyanezt a kiosztást?','Start this layout again?'))+'</p><button class="mode accept">'+label+'</button>',()=>picker.close());
+ picker.querySelector('.accept').onclick=()=>{picker.close();start(id,null,shuffle?null:deal)};
+ picker.querySelector('.back').focus()
+}
+const icons={
+ undo:'M9 4 3 10l6 6M4 10h10a6 6 0 0 1 0 12h-2',
+ hint:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4',
+ reset:'M4 10a8 8 0 1 1 1 7M4 4v6h6',
+ shuffle:'M3 6h3c5 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3'
+};
+for(const [k,path] of Object.entries(icons)){
+ $(k).insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>')
+}
+$('reset').onclick=()=>confirmDeal(false);
+$('shuffle').onclick=()=>confirmDeal(true);
+if(!read('migrated')){
+ try{
+  const prev=JSON.parse(localStorage.getItem(key));
+  if(prev&&prev[1].length>1){
+   const [v,steps,layout]=prev,total=layout.parts.reduce((z,[[g]])=>z+g.length,0);
+   if(last(steps).won.length<total){write('save'+v,prev);write('recent'+Math.floor(v/8),[v])}
+  }
+ }catch{}
+ write('migrated',true)
+}
+modesPage();
 </script></html>
