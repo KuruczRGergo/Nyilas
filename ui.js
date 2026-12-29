@@ -54,8 +54,8 @@ const status=document.getElementById('offline');status.textContent=words.prepari
 try{
 await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
 await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
-const cache=await caches.open('nyilas-v23');
-if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','more.js','friends.webp','lang.js','levels.js','ui.js','kert.mp3'].map(f=>cache.match(f)))).every(Boolean))throw Error();
+const cache=await caches.open('nyilas-v23-flowers');
+if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','virag.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','more.js','friends.webp','lang.js','levels.js','ui.js','kert.mp3'].map(f=>cache.match(f)))).every(Boolean))throw Error();
 status.textContent=words.ready
 }catch{status.textContent=words.unavailable}
 })();
@@ -192,6 +192,7 @@ function celebrate(title,subtitle){
   frame=document.createElement('iframe');frame.id='gardenGame';frame.title=link.getAttribute('aria-label');
   frame.allow='autoplay';frame.src=link.href;
   frame.style.cssText='position:absolute;top:var(--garden-top);left:env(safe-area-inset-left,0px);width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100% - var(--garden-top) - env(safe-area-inset-bottom,0px));border:0;z-index:3;background:#254a35';
+  if(location.hash==='#virag')frame.style.cssText+=';background:transparent;z-index:5';
   menu.inert=true;menu.style.visibility='hidden';document.body.append(frame)
  }
  window.closeGardenGame=()=>{

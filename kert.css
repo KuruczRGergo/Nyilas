@@ -203,3 +203,21 @@ html:not(:lang(hu)) .gameText{
 #portraitNotice::backdrop{background:linear-gradient(#143f39a6,#063c34e8),url(garden.png) center/cover #174e40}
 #portraitNotice[open]{margin:auto;box-sizing:border-box;width:min(88vw,460px);max-height:92dvh;display:flex;align-items:center;gap:4vmin;padding:5vmin;text-align:left;font-size:clamp(16px,6vmin,25px);line-height:1.25;color:#25354a;text-shadow:none}
 #portraitNotice img{width:min(24vmin,100px);height:auto;border-radius:24%;flex:none}
+.home main{background:none;isolation:isolate}
+.home main::before,.home main::after{content:'';position:absolute;inset:0;pointer-events:none;background:url(art.png) 0 0/202% 171.19% no-repeat;z-index:-1;clip-path:inset(0 0 31% 0)}
+.home main::after{background-position:0 12%;background-size:202% 201.4%;clip-path:inset(79% 0 0 0);background-position:0 0}
+.home main a:nth-child(-n+3){height:11.05%}
+.home main a:first-child{top:32.3%}
+.home main a:nth-child(2){top:44.2%}
+.home main a:nth-child(3){top:56.1%}
+.home main a[data-name=virag]{top:68.2%;height:10.4%;left:5%;width:90%;display:flex;align-items:center;justify-content:space-between;padding:0 5% 0 1%;box-sizing:border-box;background:linear-gradient(#ff98b8,#e33d7b 27%,#ba1861 85%,#f15391);border:.6cqw solid #9a164d;box-shadow:inset 0 .7cqw .6cqw #fff9,inset 0 -1cqw 1cqw #831241,0 1cqw .6cqw #471219aa;color:#fff9eb;font:900 8.15cqw/1 ui-rounded,system-ui,sans-serif;text-shadow:0 .7cqw .6cqw #571531}
+.bouquet{font-size:18cqw;transform:rotate(-15deg);filter:drop-shadow(0 2px 2px #630630)}
+.home main a i{width:0;height:0;border-left:7cqw solid #fff9eb;border-block:5cqw solid transparent;filter:drop-shadow(0 3px 2px #721837)}
+.home main::after{clip-path:inset(80% 0 0);mask-image:linear-gradient(transparent 80%,black 83%)}
+.home main::before{mask-image:linear-gradient(black 68%,transparent 69%)}
+.home main a[data-name=virag]{left:4%;width:92%;top:68.9%;height:10.7%;border-radius:16cqw}
+.bouquet{width:24%;height:114%;display:block}
+.bouquet svg{height:100%;width:100%}
+.home main a i{border:0;width:8cqw;height:10cqw;background:#fff9eb;clip-path:polygon(5% 7%,10% 3%,19% 4%,94% 44%,96% 53%,17% 96%,6% 92%);box-shadow:inset 0 -3px 4px #d8ba91}
+html:has(#gardenGame),body.home:has(#gardenGame){overscroll-behavior:none;overflow:hidden}
+body.home:has(#gardenGame[src*="virag"])::after{display:none}

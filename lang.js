@@ -1,6 +1,6 @@
 const translations={
   "hu": {
-    "nyilas": "Nyilas",
+    "virag":"Virágfüzér", "nyilas": "Nyilas",
     "memoria": "Memória",
     "sudoku": "Sudoku",
     "home": "Főmenü",
@@ -113,7 +113,7 @@ const translations={
     ]
   },
   "en": {
-    "nyilas": "Arrows",
+    "virag":"Flower Sort", "nyilas": "Arrows",
     "memoria": "Memory",
     "sudoku": "Sudoku",
     "home": "Main menu",
