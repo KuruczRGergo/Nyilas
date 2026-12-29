@@ -23,8 +23,8 @@ h1{margin:4px 0;font-size:30px}
 @media(orientation:landscape) and (max-height:600px){h1{display:none}main{max-width:none;padding:4px 8px}#info{margin:2px 0}#b svg{max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px)}#msg{min-height:0;margin:4px 0;font-size:16px}.g{padding:6px 18px}}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#faf5eb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#faf5eb" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#174e40" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#174e40" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="Játékoskert">
 <link rel="apple-touch-icon" sizes="180x180" href="roka-180.png"><link rel="icon" type="image/png" sizes="192x192" href="roka-192.png">
 <style>
@@ -41,15 +41,15 @@ button:active{transform:scale(.95)}
 #b{border-radius:22px;padding:10px;box-shadow:0 6px 24px #0000001a}
 #tip.g{background:var(--card);color:var(--fg);box-shadow:0 2px 10px #0002}
 </style>
-<style>#b.big{overflow:auto;max-height:60vh}#b.big svg{width:200%;max-height:none}.g{padding:10px 14px;font-size:17px}</style><link rel="manifest" href="app.webmanifest"><style>main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}nav a{padding:11px 3px!important;font-size:16px!important}button{min-height:44px}#b button{min-height:0}</style><link rel="stylesheet" href="kert.css"></head>
+<style>#b.big{overflow:auto;max-height:60vh}#b.big svg{width:200%;max-height:none}.g{padding:10px 14px;font-size:17px}</style><link rel="manifest" href="app.webmanifest"><style>main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}nav a{padding:11px 3px!important;font-size:16px!important}button{min-height:44px}#b button{min-height:0}</style><link rel="stylesheet" href="kert.css"><script src="lang.js"></script></head>
 <body class="nyilas">
 <main>
-<header><a href="index.html" aria-label="Főmenü"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M1 11 12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1z"/></svg></a><strong>Nyilas</strong></header>
+<header><a href="index.html" data-name="home"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M1 11 12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1z"/></svg></a><strong data-word="nyilas">Nyilas</strong></header>
 <div id="info"><span id="lv"></span><span id="h"></span></div>
 <div id="b"></div>
 <p id="msg" aria-live="polite"></p>
-<button class="g" id="zoom">2×</button> <button class="g" id="tip">Tipp</button> <button class="g" id="go">Újrakezdem</button>
-</main>
+<button class="g" id="zoom">2×</button> <button class="g" id="tip" data-word="tip">Tipp</button> <button class="g" id="go" data-word="restart">Újrakezdem</button>
+</main><script>localize()</script>
 <script src="boards.js"></script><script src="more.js"></script><script src="levels.js"></script><script>
 const D=[[0,-1],[1,0],[0,1],[-1,0]];
 let level=1,W,H,occ,A,lives,left;
@@ -76,7 +76,7 @@ function make(){
  })
 }
 function hearts(){$('h').textContent='❤️'.repeat(lives)+'🤍'.repeat(3-lives)}
-const count=()=>$('lv').textContent=level+'. pálya · '+left+' nyíl';
+const count=()=>$('lv').textContent=fmt('arrowCount',level,left);
 const path=p=>'M'+p.map(q=>(q[0]+.5)+' '+(q[1]+.5)).join('L');
 let later,saved;
 function persist(){try{localStorage.setItem(slot,JSON.stringify({level,W,H,A,saved,occ,lives,left}))}catch{}}
@@ -84,7 +84,7 @@ function start(same){
  clearTimeout(later);$('b').classList.remove('big');$('zoom').textContent='2×';$('b').scrollTop=0;$('b').scrollLeft=0;
  if(same==="resume"){}else if(same===true)occ=saved.slice();else{make();saved=occ.slice()}
  if(same!=="resume"){lives=3;left=A.length}persist();hearts();count();
- $('msg').textContent=level<=2?'Melyik nyíl előtt szabad az út?':'';$('go').textContent='Újrakezdem';
+ $('msg').textContent=level<=2?words.which:'';$('go').textContent=words.restart;
  $('b').innerHTML=`<svg><g id="r">`+A.map((a,i)=>{if(occ[a.cells[0]]!==i)return "";const[x,y]=a.c.at(-1);return `<g id="a${i}" style="--ink:${["#008e95","#df503b","#2875ce","#9745be","#388830"][i%5]}"><path class="l" d="${path(a.c)}"/><path d="M-.25 .1L.05 -.2L.35 .1" transform="translate(${x+.5} ${y+.5}) rotate(${a.d*90}) translate(-.05 0)"/></g>`}).join('')+'</g></svg>';
  for(const arrow of $('r').children){
   for(const segment of [...arrow.children]){
@@ -108,16 +108,16 @@ function tap(ev){
  const a=A[best],e=$('a'+best);e.classList.remove('tip');
  if(!free(a)){
   lives--;hearts();pulse($('h'));e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),700);
-  $('msg').textContent=lives?'Ütközne! Válassz másik nyilat.':'Elfogytak a szívek. Újrakezdjük ezt a pályát…';persist();if(!lives)later=setTimeout(()=>start(true),2000);return
+  $('msg').textContent=lives?words.blocked:words.out;persist();if(!lives)later=setTimeout(()=>start(true),2000);return
  }
  a.cells.forEach(i=>occ[i]=null);left--;persist();count();out(a,e);
- $('msg').textContent=level<=2?'Szép!':'';
+ $('msg').textContent=level<=2?words.nice:'';
  if(!left){
  level++;
  
- $('msg').textContent='Indul a következő pálya…';
+ $('msg').textContent=words.nextStart;
  later=setTimeout(()=>{start();window.scrollTo(0,0)},2000);
- celebrate('Szép volt!',level+'. pálya következik')
+ celebrate(words.well,fmt('upNext',level))
  }
 }
 function out(a,e){
@@ -129,7 +129,7 @@ function out(a,e){
   k<far?requestAnimationFrame(f):e.remove()})
 }
 $('tip').onclick=()=>{if(!lives)return;const i=A.findIndex(a=>occ[a.cells[0]]!=null&&A[occ[a.cells[0]]]==a&&free(a));if(i>=0)$('a'+i).classList.add('tip')};
-$('go').onclick=()=>{if(!left)return;if((left===A.length&&lives===3)||confirm("Újrakezded ezt a pályát?"))start(left>0)};
+$('go').onclick=()=>{if(!left)return;if((left===A.length&&lives===3)||confirm(words.restartLevel))start(left>0)};
 let old;
 old=restored;
 if(old&&old.level===level&&old.left===0)level++;

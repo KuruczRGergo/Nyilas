@@ -1,5 +1,5 @@
 const gameID=location.pathname.split('/').pop().split('.')[0];
-const names=['Könnyű','Közepes','Nehéz'];
+const names=[words.easy,words.medium,words.hard];
 function readLocal(key,fallback){
  try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
 }
@@ -19,22 +19,22 @@ function pulse(el){
 function instructions(title){
  const guide=document.createElement('dialog');
  guide.className='guide';
- guide.setAttribute('aria-label',title+' – játékszabály');
+ guide.setAttribute('aria-label',title+' – '+words.rules);
  const examples={
  nyilas:['<div class="arrowDemo"><b>➜</b><i>➜</i></div>',
- 'A példában a kék nyíl indulhat el először. Utána a piros útja is szabaddá válik.',
- 'A nyíl hegye előtt egészen a tábla széléig szabad út kell. A cél az összes nyíl eltávolítása.',
- 'Ütközéskor egy szívet veszítesz. Minden pályát három szívvel kezdesz. A Tipp megmutat egy szabad nyilat.'],
+ words.rule0,
+ words.rule1,
+ words.rule2],
  memoria:['<div class="pairDemo"><b></b><b></b><b>★</b></div>',
- 'Fordíts meg két lapot! Ha ugyanaz az állat bújik meg rajtuk, a pár látható marad.',
- 'Ha különböznek, a lapok visszafordulnak. Jegyezd meg, hol láttad az állatokat!',
- 'Keresd meg az összes párt. Annyiszor próbálkozhatsz, ahányszor szeretnél.'],
+ words.rule3,
+ words.rule4,
+ words.rule5],
  sudoku:['<div class="numDemo">1 2 3 4 <b>5</b> 6 7 8 9</div>',
- 'A példában az 5 hiányzott a sorból. Koppints egy üres mezőre, majd válassz számot. A ⌫ törli a beírt számot.',
- 'Minden sorban, oszlopban és 3 × 3-as négyzetben egyszer szerepeljen minden szám 1-től 9-ig.',
- 'Könnyű fokozaton rögtön látod a hibát. Közepesen és nehézen csak az ütközés piros. Nehéz fokozaton minden ütközés egy életbe kerül az ötből.']
+ words.rule6,
+ words.rule7,
+ words.rule8]
  }[gameID];
- guide.innerHTML='<h2>'+title+'</h2>'+examples[0]+examples.slice(1).map(t=>'<p>'+t+'</p>').join('')+'<form method="dialog"><button class="g">Értem</button></form>';
+ guide.innerHTML='<h2>'+title+'</h2>'+examples[0]+examples.slice(1).map(t=>'<p>'+t+'</p>').join('')+'<form method="dialog"><button class="g">' + words.got + '</button></form>';
  document.body.append(guide);
  guide.onclose=()=>guide.remove();
  guide.showModal()
@@ -42,9 +42,9 @@ function instructions(title){
 function chooseMode(){
  const dialog=document.createElement('dialog');
  const title=document.querySelector("header strong").firstChild.textContent;
- dialog.id='choose';dialog.setAttribute('aria-label',title+' – nehézség');
- const details={nyilas:['Rövidebb utak','Több kanyar','Sűrű pályák'],memoria:['6 pár','12 pár','18 pár'],sudoku:['Azonnali segítség','Csak ütközésjelzés','5 élet']}[gameID];
- dialog.innerHTML='<h2>'+title+'</h2><p>Válassz nehézséget!</p>'+names.map((n,i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===difficulty)+'" class="g">'+n+'<small>'+details[i]+'</small></button>').join('')+'<button class="back help">Hogyan játsszak?</button><button class="back">Vissza</button>';
+ dialog.id='choose';dialog.setAttribute('aria-label',title+' – '+words.difficulty);
+ const details={nyilas:[words.short,words.turns,words.dense],memoria:[words.six,words.twelve,words.eighteen],sudoku:[words.instant,words.conflicts,words.five]}[gameID];
+ dialog.innerHTML='<h2>'+title+'</h2><p>' + words.choose + '</p>'+names.map((n,i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===difficulty)+'" class="g">'+n+'<small>'+details[i]+'</small></button>').join('')+'<button class="back help">' + words.help + '</button><button class="back">' + words.back + '</button>';
  document.body.append(dialog);
  dialog.onclick=e=>{
   const button=e.target.closest('button');

@@ -28,8 +28,8 @@ button{font:inherit;border:0;border-radius:8px;background:var(--card);color:var(
 #msg{min-height:26px;font-size:19px;margin:8px}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#faf5eb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#faf5eb" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#174e40" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#174e40" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="Játékoskert">
 <link rel="apple-touch-icon" sizes="180x180" href="roka-180.png"><link rel="icon" type="image/png" sizes="192x192" href="roka-192.png">
 <style>
@@ -49,17 +49,17 @@ button:active{transform:scale(.95)}
 #n button,#lv button{border-radius:14px;font-weight:600;box-shadow:0 2px 8px #0001}
 #lv button{border-radius:99px}
 </style>
-<link rel="manifest" href="app.webmanifest"><style>main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}nav a{padding:11px 3px!important;font-size:16px!important}button{min-height:44px}#b button{min-height:0}</style><link rel="stylesheet" href="kert.css"></head>
+<link rel="manifest" href="app.webmanifest"><style>main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}nav a{padding:11px 3px!important;font-size:16px!important}button{min-height:44px}#b button{min-height:0}</style><link rel="stylesheet" href="kert.css"><script src="lang.js"></script></head>
 <body class="sudoku">
 <main>
-<header><a href="index.html" aria-label="Főmenü"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M1 11 12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1z"/></svg></a><strong>Sudoku</strong></header><div id="hearts"></div>
+<header><a href="index.html" data-name="home"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M1 11 12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1z"/></svg></a><strong data-word="sudoku">Sudoku</strong></header><div id="hearts"></div>
 <div id="b"></div>
 <p id="msg" aria-live="polite"></p>
 <div id="n"></div>
-<button class="g" id="newPuzzle">Új feladvány</button>
-</main>
+<button class="g" id="newPuzzle" data-word="newPuzzle">Új feladvány</button>
+</main><script>localize()</script>
 <script src="levels.js"></script><script>
-const $=id=>document.getElementById(id),L=[['Könnyű',42],['Közepes',34],['Nehéz',28]];
+const $=id=>document.getElementById(id),L=[[words.easy,42],[words.medium,34],[words.hard,28]];
 let S,sel=-1;
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function ok(g,i,v){const r=i/9|0,c=i%9;for(let k=0;k<9;k++)if(g[r*9+k]==v||g[k*9+c]==v||g[(r-r%3+(k/3|0))*9+c-c%3+k%3]==v)return false;return true}
@@ -80,7 +80,7 @@ function draw(){
  $('hearts').textContent=S.lv===2?'❤️'.repeat(S.lives)+'🤍'.repeat(5-S.lives):'';
  [...$('b').children].forEach((e,i)=>{const v=S.g[i];e.textContent=v||'';
   e.className=[S.fix[i]?'fix':'',i%9==2||i%9==5?'r':'',(i/9|0)==2||(i/9|0)==5?'d':'',bad[i]?'err':i==sel?'sel':sel>=0&&v&&v==S.g[sel]?'same':''].join(' ')});
- $('msg').textContent=!S.lives?'Elfogytak a szívek. Próbáld újra!':S.g.every((v,i)=>v===S.s[i])?'Ügyes, megoldottad! 🎉':S.g.every(Boolean)?'Még van hiba a táblán.':bad.some(Boolean)?(S.lv?'A piros számok ütköznek.':'Ellenőrizd a piros számokat.'):'Válassz mezőt, majd számot.';
+ $('msg').textContent=!S.lives?words.empty:S.g.every((v,i)=>v===S.s[i])?words.solved:S.g.every(Boolean)?words.mistake:bad.some(Boolean)?(S.lv?words.red:words.check):words.select;
 }
 function retry(){
  S.g=S.g.map((v,i)=>S.fix[i]?v:0);S.lives=5;sel=-1;save();draw()
@@ -94,7 +94,7 @@ function put(v,hint=false){
  }
  save();draw();if(S.g.every((v,i)=>v===S.s[i])){
  setTimeout(()=>{S=make(S.lv);sel=-1;save();draw();window.scrollTo(0,0)},2000);
- celebrate("Megoldottad!","Új sudoku következik")
+ celebrate(words.done,words.another)
  }}
 function btn(p,t,f){const e=document.createElement('button');e.textContent=t;e.onclick=f;$(p).append(e)}
 for(let i=0;i<81;i++)btn('b','',()=>{sel=i;draw()});
@@ -102,11 +102,11 @@ for(let v=1;v<10;v++)btn('n',v,()=>put(v));
 btn('n','⌫',()=>put(0));
 $('newPuzzle').onclick=()=>{
  if(!S.lives)return;
- if(S.g.some((v,i)=>v&&!S.fix[i])&&!confirm('Új feladványt kérsz? A mostani játékállás elvész.'))return;
+ if(S.g.some((v,i)=>v&&!S.fix[i])&&!confirm(words.ask))return;
  S=make(difficulty);sel=-1;save();draw()
 };
-btn('n','💡',()=>{if(sel<0||S.fix[sel]){$('msg').textContent='Előbb jelölj ki egy üres mezőt.';return}put(S.s[sel],true)});
-$('n').lastChild.style.gridColumn='span 5';$('n').lastChild.textContent='Tipp';
+btn('n','💡',()=>{if(sel<0||S.fix[sel]){$('msg').textContent=words.first;return}put(S.s[sel],true)});
+$('n').lastChild.style.gridColumn='span 5';$('n').lastChild.textContent=words.tip;
 S=switchedDifficulty?null:restored;
 S=S||make(difficulty);S.lives??=5;if(!S.lives)retry();if(S.g.every((v,i)=>v===S.s[i]))S=make(S.lv);save();draw();
 </script><p id="offline"></p><script src="ui.js"></script></body></html>

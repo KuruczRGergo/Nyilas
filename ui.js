@@ -5,7 +5,7 @@ if(fx){
  fx.value=fxVolume;
  const setFX=()=>{
   fxVolume=Number(fx.value);
-  document.querySelector('#fxValue').textContent=fxVolume?fxVolume+'%':'kikapcsolva';
+  document.querySelector('#fxValue').textContent=fxVolume?fxVolume+'%':words.off;
   try{localStorage.gardenFX=fxVolume}catch{}
  };
  setFX();fx.oninput=setFX;
@@ -39,14 +39,14 @@ function win(){
  for(let i=0;i<42;i++){let b=document.createElement('i');b.textContent='★';b.style.cssText='position:fixed;z-index:9;pointer-events:none;top:-40px;left:'+Math.random()*98+'%;font-size:26px;color:'+['gold','coral','turquoise'][i%3];document.body.append(b);b.animate([{transform:'translateY(0)'},{transform:'translateY(110vh) rotate(400deg)'}],{duration:1200+Math.random()*900,delay:Math.random()*450}).onfinish=()=>b.remove()}
 }
 (async()=>{
-const status=document.getElementById('offline');status.textContent='Előkészítés…';
+const status=document.getElementById('offline');status.textContent=words.preparing;
 try{
 await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
 await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
-const cache=await caches.open('nyilas-v19');
-if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','more.js','friends.webp','levels.js','ui.js','kert.mp3'].map(f=>cache.match(f)))).every(Boolean))throw Error();
-status.textContent='✓ Offline is játszható'
-}catch{status.textContent='Az offline mentés nem ellenőrizhető. Nyisd meg újra internetkapcsolattal.'}
+const cache=await caches.open('nyilas-v20');
+if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','more.js','friends.webp','lang.js','levels.js','ui.js','kert.mp3'].map(f=>cache.match(f)))).every(Boolean))throw Error();
+status.textContent=words.ready
+}catch{status.textContent=words.unavailable}
 })();
 function celebrate(title,subtitle){
  const overlay=document.createElement('div');
@@ -84,7 +84,7 @@ function celebrate(title,subtitle){
   document.querySelector('header').append(note);
   function refresh(){
    const on=audio.on();note.setAttribute('aria-pressed',String(on));
-   note.setAttribute('aria-label',on?'Zene kikapcsolása':'Zene bekapcsolása');
+   note.setAttribute('aria-label',on?words.musicOff:words.musicOn);
    quiet=audio.muted()
   }
   refresh();
@@ -107,7 +107,7 @@ function celebrate(title,subtitle){
   if(toggle){toggle.checked=enabled;slider.value=volume}
   if(note){
    note.setAttribute('aria-pressed',String(enabled&&!quiet&&volume>0));
-   note.setAttribute('aria-label',enabled&&!quiet&&volume?'Zene kikapcsolása':'Zene bekapcsolása')
+   note.setAttribute('aria-label',enabled&&!quiet&&volume?words.musicOff:words.musicOn)
   }
  }
  function stop(){
@@ -122,7 +122,7 @@ function celebrate(title,subtitle){
   if(!unlocked||!ac)return;
   if(!gain){gain=ac.createGain();gain.gain.value=0;gain.connect(ac.destination)}
   if(!buffer){
-   if(!pending)pending=fetch('kert.mp3').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>{buffer=b;play()}).catch(()=>{pending=null;document.getElementById('offline').textContent='A zene nem töltődött be. Koppints az újrapróbáláshoz.'});
+   if(!pending)pending=fetch('kert.mp3').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>{buffer=b;play()}).catch(()=>{pending=null;document.getElementById('offline').textContent=words.audioError});
    return
   }
   if(!source){

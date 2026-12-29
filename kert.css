@@ -162,3 +162,24 @@ dialog{max-height:calc(100dvh - 92px);overscroll-behavior:contain}
  .home main{width:49dvh}
 }
 .arrowDemo i{transform:rotate(-90deg)}
+/* The garden extends under the status bar; the fox and controls stay in the safe area. */
+html{background:#174e40 url(garden.png) center top/cover no-repeat}
+body.home{background-color:#174e40}
+body.home::after{content:"";position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top,0px) + 32px);pointer-events:none;background:linear-gradient(#123f35b8,#113c3366 48%,transparent)}
+.home main{container-type:inline-size}
+.home main a{text-decoration:none}
+.gameText{display:none}
+html:not(:lang(hu)) .gameText{
+ position:absolute;display:flex;justify-content:center;align-items:center;
+ left:31%;width:51%;height:66%;top:27%;color:#fff9eb;
+ font:900 9cqw/1 ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;
+ text-shadow:0 .55cqw .15cqw #31152aa6,0 .95cqw 1.1cqw #2b101c90;
+ background:linear-gradient(#00acb1,#008389 50%,#006367);
+ mask-image:linear-gradient(90deg,transparent,#000 5%,#000 92%,transparent),linear-gradient(transparent,#000 11%,#000 89%,transparent);mask-composite:intersect;
+}
+.home main a:nth-child(2) .gameText{top:20%;left:35.6%;width:49.6%;height:64%;background:linear-gradient(#b331cf,#871fa7 50%,#6b178d)}
+.home main a:nth-child(3) .gameText{top:16%;background:linear-gradient(#ffae12,#e97f00 50%,#cb6400)}
+.home dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 72px);overflow:auto}
+.home dialog .locale{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#lang{padding:9px 14px;border:2px solid #c78029;border-radius:14px;background:#fff9e9;color:#144d46;font:700 17px system-ui}
+.version{display:block;color:#68543a;margin-top:16px;font-size:13px}
