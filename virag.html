@@ -2,10 +2,11 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#154936 url(garden.png) center/cover fixed;font:bold 17px system-ui;color:#493727;text-align:center}main{margin:auto;max-width:510px;height:100dvh;min-height:570px;padding:max(8px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}header,footer,nav,#board{display:flex;align-items:center;justify-content:space-between;gap:5px}button,a,select{cursor:pointer;touch-action:manipulation;color:white;font:inherit;border:2px solid #fff4bf;background:linear-gradient(#23beb4,#00636c);border-radius:24px;padding:10px 6px;box-shadow:0 4px #004d53;text-shadow:0 2px 3px #003437;text-decoration:none;min-height:44px}button:active{transform:translateY(2px)}button:disabled{opacity:.64}a,header button{width:46px}h1{background:linear-gradient(#b97538,#793813);border:3px solid #ffcf82;box-shadow:0 4px #572708;font-size:clamp(22px,6vw,30px);margin:0;padding:4px 14px;border-radius:20px;color:#fff4d2;text-shadow:0 2px 3px #381807}nav,section{background:#fff5da;border:3px solid #ffdc92;box-shadow:0 5px #96552b;border-radius:24px}nav{padding:4px 10px 6px;font-size:15px}select{color:#493727;background:#ffdf91;text-shadow:none;box-shadow:none;padding:4px;max-width:40%}section{min-height:0;flex:1;display:flex;flex-direction:column;padding:10px 6px;background:linear-gradient(#fff9e6,#ffeac2)}#shelf{height:46px;display:flex;justify-content:center;align-items:center;gap:10px}#shelf svg{width:36px}#board{min-height:0;align-items:stretch;flex:1;gap:1px;background:linear-gradient(transparent 49px,#fbb759 49px,#b96824 60px,transparent 61px)}.rope{border:0;border-radius:16px;background:linear-gradient(90deg,transparent 46%,#d1a96a 47%,#ffe297 52%,#bf8952 54%,transparent 55%) center bottom/100% calc(100% - 55px) no-repeat;padding:0;box-shadow:none;flex:1;display:grid;grid-template-rows:58px repeat(var(--h),minmax(0,1fr));place-items:center;min-width:0}.pot{width:94%;max-width:76px;height:46px;position:relative;background:linear-gradient(110deg,#fff9,var(--c) 55%,#0002),var(--c);border-radius:7px 7px 16px 16px;box-shadow:inset 0 -4px #0002;display:grid;place-items:center;font-size:26px}.pot:before{content:"";position:absolute;top:0;width:106%;height:8px;border-radius:6px;background:var(--c);box-shadow:0 2px 4px #0003}.pot svg{height:32px;margin-top:6px}.rope>svg{min-height:0;width:98%;height:100%;max-width:74px;filter:drop-shadow(0 3px 1px #80491c44)}.picked{background-color:#ffcd6480;outline:3px solid #ec9929}.target{outline:3px dashed #008778;background-color:#94ead25c}#msg{display:grid;place-items:center;min-height:55px;font-size:15px}footer button{flex:1;font-size:clamp(13px,3.8vw,17px)}dialog{width:min(90vw,360px);border:4px solid #e8ab57;background:#fff3d4;color:#493727;border-radius:22px}dialog::backdrop{background:#16372dbb}dialog img{width:80px;border-radius:50%}dialog button{padding:10px 16px}
 body{overflow-x:hidden}#board{touch-action:none;user-select:none;-webkit-user-select:none;position:relative;overflow:hidden;padding:4px}#board *{-webkit-touch-callout:none}.rope{cursor:grab;background-image:linear-gradient(90deg,#0003,transparent 30%,#fff6 50%,transparent 80%,#0003),linear-gradient(var(--thread),var(--thread));background-size:6px calc(100% - 51px);background-position:center bottom;background-repeat:no-repeat}.rope:active{transform:none}.rope.off{visibility:hidden}.rope.target{outline-offset:-2px}.rope.hover{background-color:#8bdbad;outline:3px solid #088473}.pot{font-size:20px}.pot svg{max-width:96%}#shelf{gap:1px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-content:center;justify-items:center}#shelf svg{width:100%;height:var(--size)}#shelf span{font-size:var(--size);line-height:1;color:#c5ab7c}.ghost{position:fixed;pointer-events:none;z-index:5;filter:drop-shadow(0 5px 5px #48241a70)}.ghost svg{display:block;width:100%;height:100%}#msg{font-size:14px;min-height:48px}.moving{opacity:.17}.picked{outline-offset:-2px}nav{font-size:14px;padding:3px 6px}#score{font-variant-numeric:tabular-nums}#shelf{height:52px}
-</style>
+.pot{box-shadow:inset 4px 1px 5px #fff9,inset -4px -6px 6px #52100045,0 3px 4px #71381844}.pot:before{background:linear-gradient(#fff9,transparent 50%,#0002),var(--c)}.hole{width:11px;height:11px;background:#fffcdf;border:2px solid #91663466;border-radius:50%;box-shadow:0 1px 3px #82410055}.rope>svg{cursor:grab}.rope>svg.mark{outline:2px solid #684113;border-radius:45%}#next{display:flex;align-items:center;font-size:13px;color:#614324;justify-content:center;gap:6px}#next svg{width:27px;height:27px}#popup{max-height:88dvh;overflow:auto}#popup h2{white-space:pre-line}#msg{line-height:1.13}#shelf span{color:#d8b576}#shelf{height:48px}
+</style><svg width="0" height="0" style="position:absolute"><defs><radialGradient id="p0" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ffcc21"/><stop offset=".66" stop-color="#ffcc21"/><stop offset="1" stop-color="#dc7200"/></radialGradient><radialGradient id="p1" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#49baff"/><stop offset=".66" stop-color="#49baff"/><stop offset="1" stop-color="#0743b4"/></radialGradient><radialGradient id="p2" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ff629c"/><stop offset=".66" stop-color="#ff629c"/><stop offset="1" stop-color="#b50056"/></radialGradient><radialGradient id="p3" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#3bd96c"/><stop offset=".66" stop-color="#3bd96c"/><stop offset="1" stop-color="#007035"/></radialGradient><radialGradient id="p4" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#b579ff"/><stop offset=".66" stop-color="#b579ff"/><stop offset="1" stop-color="#672bbb"/></radialGradient><radialGradient id="p5" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ff8239"/><stop offset=".66" stop-color="#ff8239"/><stop offset="1" stop-color="#c42d02"/></radialGradient><radialGradient id="p6" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#23ded6"/><stop offset=".66" stop-color="#23ded6"/><stop offset="1" stop-color="#00827e"/></radialGradient><radialGradient id="p7" cx=".35" cy=".27" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#cc436a"/><stop offset=".66" stop-color="#cc436a"/><stop offset="1" stop-color="#700332"/></radialGradient></defs></svg>
 <main><header><a href="./" aria-label="Főmenü">⌂</a><h1>Virágfüzér</h1><button id="help">?</button></header>
 <nav><select id="difficulty" aria-label="Nehézség"><option>Kezdő</option><option>Közepes</option><option>Haladó</option></select><select id="level" aria-label="Pálya"></select><span id="score"></span></nav>
-<section><div id="shelf"></div><div id="board"></div><div id="msg" aria-live="polite"></div></section>
+<section><div id="shelf"></div><div id="next"></div><div id="board"></div><div id="msg" aria-live="polite"></div></section>
 <footer><button id="undo">Vissza</button><button id="hint">Tipp</button><button id="reset">Újra</button><button id="shuffle">Keverés</button></footer></main>
 <dialog id="popup"><img src="roka-180.png" alt=""><h2 id="title"></h2><p id="desc"></p><button id="ok"></button></dialog>
 <script>
@@ -13,7 +14,7 @@ const puzzles=[[[["00433","11022","22014","33231","44140"],[[[3,5],[0,6],[2,0],[
 const $=id=>document.getElementById(id),colors=['#ffad09','#2699ed','#ea4984','#26ad72','#9555df','#ff6831','#02bdb9','#99365b','#d2a468'];
 function flower(i){if(i==="?")return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#765084"/><text x="50" y="75" text-anchor="middle" fill="white" font-size="70">?</text></svg>';
  const n=[9,6,5,4,8,7,10,3][i],c=colors[i];
- return '<svg viewBox="0 0 100 100" aria-hidden="true">'+Array.from({length:n},(_,k)=>'<g transform="rotate('+360*k/n+' 50 50)"><ellipse cx="50" cy="27" rx="'+(11+9-n)+'" ry="24" fill="'+c+'" stroke="#0002" stroke-width="2"/><ellipse cx="46" cy="14" rx="5" ry="8" fill="#fff5"/></g>').join('')+'<circle cx="50" cy="50" r="17" fill="'+(i==0?'#87411b':'#ffce46')+'" stroke="#fff6" stroke-width="3"/><circle cx="45" cy="44" r="5" fill="#fff7"/></svg>'
+ return '<svg viewBox="0 0 100 100" aria-hidden="true">'+Array.from({length:n},(_,k)=>'<g transform="rotate('+360*k/n+' 50 50)"><ellipse cx="50" cy="27" rx="'+(11+9-n)+'" ry="24" fill="url(#p'+i+')" stroke="#0002" stroke-width="2"/><ellipse cx="46" cy="14" rx="5" ry="8" fill="#fff5"/></g>').join('')+'<circle cx="50" cy="50" r="17" fill="'+(i==0?'#87411b':'#ffce46')+'" stroke="#fff6" stroke-width="3"/><circle cx="45" cy="44" r="5" fill="#fff7"/></svg>'
 }
 const board=$('board'),shelf=$('shelf'),key='virag-flow3',quiet=matchMedia('(prefers-reduced-motion: reduce)');
 let id,n,h,deck,states,guide,drag,busy=false;
@@ -36,7 +37,24 @@ function advance(a,i,j,size){
  }
  return b
 }
-let deal;
+let deal,ids,covered,seen,bloom,par;
+const identity=(slot,len,offset=0)=>Array.from({length:len},(_,k)=>slot*10+offset+k);
+function trackMove(a,b){
+ const prev=last(ids),copy=prev.slice(),i=a.rows.findIndex((x,k)=>x&&b.slots[k]===a.slots[k]&&b.rows[k]!=null&&b.rows[k].length<x.length);
+ if(i<0)return;
+ const m=a.rows[i].length-b.rows[i].length,j=a.rows.findIndex((x,k)=>k!==i&&(x!==b.rows[k]||a.slots[k]!==b.slots[k]));
+ copy[i]=prev[i].slice(0,-m);
+ copy[j]=a.won===b.won?prev[j].concat(prev[i].slice(-m)):identity(b.slots[j],b.rows[j]?.length||0);
+ if(b.rows.length>a.rows.length)copy.push(identity(deal.split,last(b.rows).length,deal.cut));
+ ids.push(copy);
+ bloom=[];
+ copy.forEach((row,k)=>{if(row.length&&hidden(last(row))){seen.add(last(row));bloom.push(k)}})
+}
+function hidden(num){return covered.has(num)&&!seen.has(num)}
+function possible(a){
+ return a.rows.some((x,i)=>x&&[...x].some((_,k)=>!hidden(last(ids)[i][k])&&a.rows.some((y,j)=>j!==i&&y!=null&&y.length+x.length-k<=h&&(!y||last(y)===x[k]))))
+}
+
 function mix(list){
  const a=[...list];
  for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}
@@ -84,7 +102,27 @@ function start(v,saved,layout){
    offset+=group.length
   }
  }
- if(saved?.length)states=saved;
+ par=deal.parts.reduce((sum,[[,paths]])=>sum+paths[0].length,deal.partial?0:1);
+ const first=states[0];
+ ids=[first.rows.map((x,i)=>identity(first.slots[i]??(deck.length+i),x.length))];
+ seen=new Set(deal.seen||[]);bloom=[];
+ if(!deal.mask){
+  const mask=[];
+  function hideSome(rows){
+   const count=rows.reduce((t,r)=>t+r.length,0);
+   const pool=rows.flatMap(row=>row.slice(0,-1));
+   mask.push(...mix(pool).slice(0,Math.round(count*(id<8?0:id<16?.2:.35))))
+  }
+  hideSome(ids[0]);
+  for(let k=n;k<deck.length;k++)hideSome([identity(k,k===deal.split?deal.cut:h)]);
+  deal.mask=mask
+ }
+ covered=new Set(deal.mask);
+ if(saved?.length){
+  states=saved;
+  for(let k=1;k<states.length;k++)trackMove(states[k-1],states[k]);
+  bloom=[]
+ }
  $('difficulty').selectedIndex=Math.floor(id/8);$('level').selectedIndex=id%8;
  shelf.style.setProperty('--cols',Math.min(14,Math.ceil(deck.length/(deck.length>14?2:1))));
  shelf.style.setProperty('--size',deck.length>14?'22px':'32px');
@@ -92,14 +130,23 @@ function start(v,saved,layout){
 }
 function draw(note=''){
  const a=current();
+ deal.seen=[...seen];
  try{localStorage.setItem(key,JSON.stringify([id,states,deal]))}catch{}
  $('score').textContent=a.won.length+'/'+deck.length+' kész';
  shelf.innerHTML=deck.map((_,k)=>k<a.won.length?flower(a.won[k]):'<span>✿</span>').join('');
+ const next=deck[n+a.won.length];
+ $('next').innerHTML=id<8&&next?'Következő cserép '+flower(next[0]):'';
  board.innerHTML=a.rows.map((x,i)=>{
   if(x===null)return '<div class="rope off"></div>';
   const c=i>=n?8:deck[a.slots[i]][0];
-  return '<button class="rope" style="--thread:'+colors[c]+'" data-i="'+i+'" aria-label="'+(i+1)+'. füzér"><span class="pot" style="--c:'+colors[c]+'">'+(i>=n?'+':flower(c))+'</span>'+[...x].map((f,k)=>flower(id>=16&&k>0&&k<x.length-run(x)&&(k+a.slots[i])%3===0?'?':f)).join('')+'</button>'
+  return '<button class="rope" style="--thread:'+colors[c]+'" data-i="'+i+'" aria-label="'+(i+1)+'. füzér"><span class="pot" style="--c:'+colors[c]+'">'+(i>=n?'+':flower(c))+'</span>'+[...x].map((f,k)=>flower(hidden(last(ids)[i][k])?'?':f)).join('')+'<span class="hole"></span>'.repeat(h-x.length)+'</button>'
  }).join('');
+ for(const k of bloom){
+  const el=board.children[k].children[a.rows[k].length];
+  if(el)animate(el,[{transform:'scale(.25) rotate(-60deg)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],340)
+ }
+ bloom=[];
+ if(a.won.length<deck.length&&!possible(a))note='Nincs több szabályos lépés. Koppints a Vissza gombra!';
  $('undo').disabled=states.length===1;
  $('msg').textContent=note||'A virággal az alatta lévők is mennek. Színt színre vagy üresre! Egy füzér: '+h+' virág.'
 }
@@ -107,7 +154,8 @@ function modal(t,d,label,fn){
  $('title').textContent=t;$('desc').textContent=d;$('ok').textContent=label;$('ok').onclick=()=>{$('popup').close();fn?.()};$('popup').oncancel=e=>e.preventDefault();$('popup').showModal()
 }
 function finish(){
- if(current().won.length===deck.length)modal('Minden cserép kivirágzott!',deck.length+' füzért gyűjtöttél '+(states.length-1)+' lépésből.',id===23?'Első pálya':'Következő pálya',()=>start((id+1)%24))
+ const moves=states.length-1,stars=moves<=par?3:moves<=Math.ceil(par*1.35)?2:1;
+ if(current().won.length===deck.length)modal('⭐'.repeat(stars)+'\nMinden cserép kivirágzott!',deck.length+' füzért gyűjtöttél '+moves+' lépésből. A háromcsillagos cél legfeljebb '+par+' lépés.',id===23?'Első pálya':'Következő pálya',()=>start((id+1)%24))
 }
 function animate(el,frames,duration){
  if(quiet.matches||!el.animate)return Promise.resolve();
@@ -121,7 +169,8 @@ async function play(i,j,size){
  if(busy)return;
  const a=current(),b=advance(a,i,j,size);
  if(!b)return draw('Ide most nem fér, vagy más virág van alul.');
- states.push(b);
+ trackMove(a,b);states.push(b);
+ if(!quiet.matches)navigator.vibrate?.(12);
  if(b.won===a.won){
   const full=b.rows[j]===last(b.rows[j]).repeat(h);
   return draw(full?(j>=n?'A + szál csak tároló. Tedd a virágokat a saját színükre!':'A virágok egyformák, de a szál színe más.'):'')
@@ -170,9 +219,9 @@ board.onpointerdown=e=>{
  let index=Array.from(el.children).indexOf(grabbed)-1;
  if(index<0)index=x.length-1;
  if(el.children[index+1].querySelector('text')){ $('msg').textContent='A kérdőjeles virágot előbb fedd fel!';return }
- while(index>0&&x[index-1]===x[index]&&!el.children[index].querySelector('text'))index--;
+
  const size=x.length-index;
- const nodes=Array.from(el.children).slice(-size).map(svg=>{
+ const nodes=Array.from(el.children).slice(index+1,x.length+1).map(svg=>{
   const g=ghost(svg.getBoundingClientRect(),svg.outerHTML);svg.classList.add('moving');return g
  });
  const top=nodes[0].getBoundingClientRect(),bottom=last(nodes).getBoundingClientRect();
@@ -192,12 +241,17 @@ board.onpointerup=e=>{
  Promise.all(nodes.map(el=>animate(el,[{transform:el.style.transform},{transform:'translate(0,0)'}],180))).then(()=>{if(old===drag)cancelDrag()})
 };
 board.onpointercancel=window.onblur=cancelDrag;board.onlostpointercapture=e=>{if(drag?.pointer===e.pointerId)cancelDrag()};
-$('help').onclick=()=>modal('Hogyan játssz?','Néhány színhez később jön a cserép. Használd a két + szálat. A vége felé egy harmadik is érkezik néhány virággal. Az Újra ugyanazt a pályát indítja, a Keverés újat ad. A megfogott virággal az alatta lévők is mennek, akár más színűek is. A megfogott színnek kell egyeznie a cél alsó virágával. Ha nincs elég hely, visszaugranak. Ha '+h+' virág egyezik a szál színével és a cserép mintájával, a füzér a polcra kerül. Még '+Math.max(0,deck.length-n-current().won.length)+' érkezik oldalról.'+(id>=16?' A kérdőjel alul felfedi a virágot.':''),'Értem');
-$('undo').onclick=()=>{if(busy)return;cancelDrag();if(states.length>1)states.pop();draw()};
+$('help').onclick=()=>modal('Hogyan játssz?','Néhány színhez később jön a cserép. Használd a két + szálat. A vége felé egy harmadik is érkezik néhány virággal. Az Újra ugyanazt a pályát indítja, a Keverés újat ad. A megfogott virággal az alatta lévők is mennek, akár más színűek is. A megfogott színnek kell egyeznie a cél alsó virágával. Ha nincs elég hely, visszaugranak. Ha '+h+' virág egyezik a szál színével és a cserép mintájával, a füzér a polcra kerül. Még '+Math.max(0,deck.length-n-current().won.length)+' érkezik oldalról.'+(id>=8?' A kérdőjel legalul felfedi a virágot.':'')+' Egy virághoz a legalsót fogd meg. Három csillaghoz legfeljebb '+par+' lépés kell.','Értem');
+$('undo').onclick=()=>{if(busy)return;cancelDrag();if(states.length>1){states.pop();ids.pop()}draw()};
 $('hint').onclick=()=>{
  if(busy)return;cancelDrag();const pair=guide.get(JSON.stringify(current()));
  if(!pair)return draw('A biztos megoldáshoz lépj egyet vissza, majd kérj újra tippet.');
- draw(pair[2]?'Fogd meg az új segédszál legfelső virágát, és húzd a jelölt szálra!':'Húzd a(z) '+(pair[0]+1)+'. füzér alját a(z) '+(pair[1]+1)+'. szálra!');
+ const [i,j]=pair,x=current().rows[i],m=pair[2]||run(x);
+ let size=m;
+ while(size>1&&hidden(last(ids)[i][x.length-size]))size--;
+ if(size<m)guide.set(JSON.stringify(advance(current(),i,j,size)),[i,j,m-size]);
+ draw('A bekarikázott virágot húzd a szaggatott keretű szálra!');
+ board.children[i].children[x.length-size+1].classList.add('mark');
  board.children[pair[0]].classList.add('picked');board.children[pair[1]].classList.add('target')
 };
 $('level').innerHTML=Array.from({length:8},(_,i)=>'<option>'+(i+1)+'. pálya</option>').join('');
