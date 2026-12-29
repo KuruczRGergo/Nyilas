@@ -107,6 +107,6 @@ $('newPuzzle').onclick=()=>{
 };
 btn('n','💡',()=>{if(sel<0||S.fix[sel]){$('msg').textContent='Előbb jelölj ki egy üres mezőt.';return}put(S.s[sel],true)});
 $('n').lastChild.style.gridColumn='span 5';$('n').lastChild.textContent='Tipp';
-S=restored;
+S=switchedDifficulty?null:restored;
 S=S||make(difficulty);S.lives??=5;if(!S.lives)retry();if(S.g.every((v,i)=>v===S.s[i]))S=make(S.lv);save();draw();
 </script><p id="offline"></p><script src="ui.js"></script></body></html>

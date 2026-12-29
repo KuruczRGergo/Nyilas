@@ -112,5 +112,6 @@ function flip(i){
 $('go').onclick=()=>{const end=game.done.length===game.cards.length;if(end||!game.tries||confirm("Újrakezded a játékot?"))start(game.level+Number(end))};
 game=restored;
 if(!game||game.done.length===game.cards.length)start(game?game.level+1:1);
+else if(switchedDifficulty)start(game.level);
 else draw();
 </script><p id="offline"></p><script src="ui.js"></script></body></html>
