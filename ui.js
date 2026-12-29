@@ -11,6 +11,17 @@ if(fx){
  setFX();fx.oninput=setFX;
  fx.onchange=playEffect
 }
+// Keep controls clear of the clock without reserving the same inset twice.
+if(document.body.classList.contains('home')){
+ const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+ function syncInsets(){
+  const gap=screen.height-innerHeight;
+  const alreadyInset=standalone&&innerHeight>innerWidth&&gap>=40&&gap<=72&&Math.abs(screen.width-innerWidth)<3;
+  document.documentElement.classList.toggle('inset-window',alreadyInset)
+ }
+ syncInsets();
+ for(const event of ['resize','pageshow','orientationchange'])window.addEventListener(event,syncInsets)
+}
 const embedded=window.frameElement?.id==='gardenGame';
 if(embedded){ac=parent.gardenAudio.context();document.body.style.padding='5px 0 6px'}
 try{quiet=localStorage.quiet==='1';still=localStorage.still==='1'}catch{}
@@ -43,7 +54,7 @@ const status=document.getElementById('offline');status.textContent=words.prepari
 try{
 await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
 await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
-const cache=await caches.open('nyilas-v20');
+const cache=await caches.open('nyilas-v21');
 if(!(await Promise.all(['index.html','nyilas.html','sudoku.html','memoria.html','icon.png','roka-180.png','roka-192.png','roka-512.png','app.webmanifest','kert.css','art.png','garden.png','pets.png','boards.js','more.js','friends.webp','lang.js','levels.js','ui.js','kert.mp3'].map(f=>cache.match(f)))).every(Boolean))throw Error();
 status.textContent=words.ready
 }catch{status.textContent=words.unavailable}
@@ -180,7 +191,7 @@ function celebrate(title,subtitle){
   frame?.remove();
   frame=document.createElement('iframe');frame.id='gardenGame';frame.title=link.getAttribute('aria-label');
   frame.allow='autoplay';frame.src=link.href;
-  frame.style.cssText='position:absolute;top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;z-index:3;background:#254a35';
+  frame.style.cssText='position:absolute;top:var(--garden-top);left:env(safe-area-inset-left,0px);width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100% - var(--garden-top) - env(safe-area-inset-bottom,0px));border:0;z-index:3;background:#254a35';
   menu.inert=true;menu.style.visibility='hidden';document.body.append(frame)
  }
  window.closeGardenGame=()=>{

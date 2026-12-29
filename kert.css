@@ -109,10 +109,10 @@ body #screen #offline{margin:7px auto 0;padding:0 6px 2px;line-height:18px}
 dialog label{display:block;margin:16px auto}dialog input{accent-color:#086860}dialog input[type=range]{display:block;width:94%;margin:12px auto}dialog input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
 header #tune{position:absolute;right:2px;top:2px;width:46px;height:46px;border:2px solid #fff4ce;border-radius:50%;background:linear-gradient(var(--top),var(--mid) 50%,var(--low));box-shadow:0 3px var(--low),0 5px 7px #23170077;color:white;font-size:26px;font-weight:bold;padding:0}
 #tune[aria-pressed=false]:after{content:'';position:absolute;inset:46% 8%;background:#ff675b;transform:rotate(-45deg);box-shadow:0 1px 2px #411}
-body.home{background:url(garden.png) center/cover}
+body.home{background:transparent;position:relative;padding-top:max(5px,var(--garden-top))}
 .home main{border-radius:0;box-shadow:none;width:min(100%,52dvh,520px);background-size:202% 201.4%}
 @media (orientation:portrait) and (max-width:540px){
- .home main{width:100%;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);aspect-ratio:auto}
+ .home main{width:100%;height:calc(100dvh - var(--garden-top) - env(safe-area-inset-bottom) - 12px);aspect-ratio:auto}
 }
 .home main{mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent)}
 body:not(.home) #offline{display:none}
@@ -163,9 +163,25 @@ dialog{max-height:calc(100dvh - 92px);overscroll-behavior:contain}
 }
 .arrowDemo i{transform:rotate(-90deg)}
 /* The garden extends under the status bar; the fox and controls stay in the safe area. */
-html{background:#174e40 url(garden.png) center top/cover no-repeat}
-body.home{background-color:#174e40}
-body.home::after{content:"";position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top,0px) + 32px);pointer-events:none;background:linear-gradient(#123f35b8,#113c3366 48%,transparent)}
+html{
+ --garden-top:env(safe-area-inset-top,0px);
+ background:#174e40 url(garden.png) center top/cover no-repeat;
+}
+/* On some installed iOS web apps the viewport already starts below the clock. */
+html.inset-window{--garden-top:0px}
+#canopy{
+ position:absolute;inset:0;pointer-events:none;
+ background:url(garden.png) center top/cover no-repeat;
+}
+body.home::after{
+ content:"";position:absolute;inset:0 0 auto;z-index:4;pointer-events:none;
+ height:clamp(34px,calc(var(--garden-top) + 35px),115px);
+ background:linear-gradient(to bottom,#174e40 0%,#174e40cf 16%,#174e4055 58%,transparent);
+}
+@media (display-mode:standalone) and (orientation:portrait){
+ body.home::after{height:clamp(48px,calc(var(--garden-top) + 32px),112px)}
+ .home main{mask-image:linear-gradient(transparent,#000 6%,#000 96%,transparent)}
+}
 .home main{container-type:inline-size}
 .home main a{text-decoration:none}
 .gameText{display:none}
