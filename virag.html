@@ -1,0 +1,65 @@
+<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>Virágfüzér · Játékoskert</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#154936 url(garden.png) center/cover fixed;font:bold 17px system-ui;color:#493727;text-align:center}main{margin:auto;max-width:510px;height:100dvh;min-height:570px;padding:max(8px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}header,footer,nav,#board{display:flex;align-items:center;justify-content:space-between;gap:5px}button,a,select{cursor:pointer;touch-action:manipulation;color:white;font:inherit;border:2px solid #fff4bf;background:linear-gradient(#23beb4,#00636c);border-radius:24px;padding:10px 6px;box-shadow:0 4px #004d53;text-shadow:0 2px 3px #003437;text-decoration:none;min-height:44px}button:active{transform:translateY(2px)}button:disabled{opacity:.64}a,header button{width:46px}h1{background:linear-gradient(#b97538,#793813);border:3px solid #ffcf82;box-shadow:0 4px #572708;font-size:clamp(22px,6vw,30px);margin:0;padding:4px 14px;border-radius:20px;color:#fff4d2;text-shadow:0 2px 3px #381807}nav,section{background:#fff5da;border:3px solid #ffdc92;box-shadow:0 5px #96552b;border-radius:24px}nav{padding:4px 10px 6px;font-size:15px}select{color:#493727;background:#ffdf91;text-shadow:none;box-shadow:none;padding:4px;max-width:40%}section{min-height:0;flex:1;display:flex;flex-direction:column;padding:10px 6px;background:linear-gradient(#fff9e6,#ffeac2)}#shelf{height:46px;display:flex;justify-content:center;align-items:center;gap:10px}#shelf svg{width:36px}#board{min-height:0;align-items:stretch;flex:1;gap:1px;background:linear-gradient(transparent 49px,#fbb759 49px,#b96824 60px,transparent 61px)}.rope{border:0;border-radius:16px;background:linear-gradient(90deg,transparent 46%,#d1a96a 47%,#ffe297 52%,#bf8952 54%,transparent 55%) center bottom/100% calc(100% - 55px) no-repeat;padding:0;box-shadow:none;flex:1;display:grid;grid-template-rows:58px repeat(var(--h),minmax(0,1fr));place-items:center;min-width:0}.pot{width:94%;max-width:76px;height:46px;position:relative;background:linear-gradient(110deg,#fff9,var(--c) 55%,#0002),var(--c);border-radius:7px 7px 16px 16px;box-shadow:inset 0 -4px #0002;display:grid;place-items:center;font-size:26px}.pot:before{content:"";position:absolute;top:0;width:106%;height:8px;border-radius:6px;background:var(--c);box-shadow:0 2px 4px #0003}.pot svg{height:32px;margin-top:6px}.rope>svg{min-height:0;width:98%;height:100%;max-width:74px;filter:drop-shadow(0 3px 1px #80491c44)}.picked{background-color:#ffcd6480;outline:3px solid #ec9929}.target{outline:3px dashed #008778;background-color:#94ead25c}#msg{display:grid;place-items:center;min-height:55px;font-size:15px}footer button{flex:1;font-size:clamp(13px,3.8vw,17px)}dialog{width:min(90vw,360px);border:4px solid #e8ab57;background:#fff3d4;color:#493727;border-radius:22px}dialog::backdrop{background:#16372dbb}dialog img{width:80px;border-radius:50%}dialog button{padding:10px 16px}
+</style>
+<main><header><a href="./" aria-label="Főmenü">⌂</a><h1>Virágfüzér</h1><button id="help">?</button></header>
+<nav><select id="difficulty" aria-label="Nehézség"><option>Könnyű</option><option>Közepes</option><option>Nehéz</option></select><select id="level" aria-label="Pálya"></select><span id="score"></span></nav>
+<section><div id="shelf"></div><div id="board"></div><div id="msg" aria-live="polite"></div></section>
+<footer><button id="undo">↶ Vissza</button><button id="hint">Tipp</button><button id="reset">Újrakezdem</button></footer></main>
+<dialog id="popup"><img src="roka-180.png" alt=""><h2 id="title"></h2><p id="desc"></p><button id="ok"></button></dialog>
+<script>
+const puzzles=[[["0001", "1112", "2220", ""], [[0, 3], [2, 0], [1, 2], [3, 1]]], [["0002", "1110", "2221", ""], [[0, 3], [1, 0], [2, 1], [3, 2]]], [["0021", "1101", "2202", ""], [[0, 3], [1, 3], [2, 0], [1, 2], [3, 1], [0, 3], [2, 0], [3, 2]]], [["0021", "1112", "2200", ""], [[0, 3], [1, 0], [3, 1], [0, 3], [2, 0], [3, 2]]], [["0012", "1121", "2200", ""], [[0, 3], [1, 0], [1, 3], [0, 1], [2, 0], [3, 2]]], [["0002", "1121", "2201", ""], [[1, 3], [0, 1], [2, 3], [2, 0], [1, 2], [3, 1]]], [["0012", "1101", "2022", ""], [[0, 3], [1, 0], [2, 3], [1, 2], [0, 1], [2, 0], [3, 2]]], [["0220", "1210", "2110", ""], [[0, 3], [1, 3], [2, 3], [1, 2], [0, 1], [3, 0], [1, 3], [2, 1], [3, 2]]], [["00001", "11113", "22220", "33332", ""], [[0, 4], [2, 0], [3, 2], [1, 3], [4, 1]]], [["00003", "11112", "22221", "33330", ""], [[0, 4], [3, 0], [4, 3], [1, 4], [2, 1], [4, 2]]], [["00031", "11120", "22210", "33323", ""], [[1, 4], [2, 4], [0, 2], [3, 0], [1, 3], [2, 1], [3, 2], [0, 3], [4, 0]]], [["00011", "11123", "22200", "33332", ""], [[0, 4], [2, 0], [3, 2], [1, 3], [1, 2], [4, 1]]], [["00302", "11131", "22200", "33213", ""], [[1, 4], [3, 1], [4, 3], [2, 4], [0, 2], [0, 4], [1, 0], [3, 1], [3, 2], [0, 3], [4, 0]]], [["00120", "11233", "22031", "33102", ""], [[0, 4], [3, 0], [4, 3], [1, 4], [0, 1], [2, 0], [2, 4], [3, 2], [0, 3], [2, 0], [1, 2], [3, 1], [4, 3]]], [["03202", "11323", "20010", "33112", ""], [[0, 4], [2, 0], [3, 4], [2, 3], [0, 2], [0, 4], [1, 0], [1, 4], [0, 1], [2, 0], [4, 2], [1, 4], [3, 1], [4, 3]]], [["01023", "10012", "21303", "33122", ""], [[1, 4], [3, 4], [3, 1], [0, 3], [0, 4], [2, 3], [0, 2], [1, 0], [2, 1], [2, 3], [0, 2], [1, 0], [2, 1], [4, 2]]], [["000002", "111110", "222223", "333334", "444441", ""], [[0, 5], [1, 0], [4, 1], [3, 4], [2, 3], [5, 2]]], [["000003", "111114", "222221", "333330", "444442", ""], [[0, 5], [3, 0], [5, 3], [1, 5], [2, 1], [4, 2], [5, 4]]], [["000012", "111110", "222234", "333303", "444424", ""], [[2, 5], [3, 2], [1, 3], [4, 5], [0, 4], [0, 1], [3, 0], [2, 3], [4, 2], [5, 4]]], [["000040", "111103", "222211", "333343", "444422", ""], [[1, 5], [0, 1], [3, 5], [0, 3], [1, 0], [2, 1], [4, 2], [3, 4], [5, 3]]], [["000321", "111034", "222340", "333202", "444141", ""], [[0, 5], [3, 0], [2, 3], [4, 5], [4, 2], [4, 5], [1, 4], [2, 4], [1, 2], [3, 1], [0, 3], [0, 2], [1, 0], [5, 1], [2, 5], [3, 2], [5, 3]]], [["000030", "111013", "222134", "333242", "444124", ""], [[2, 5], [1, 2], [4, 5], [3, 4], [3, 5], [4, 3], [4, 1], [5, 4], [2, 5], [1, 2], [0, 1], [0, 5], [1, 0], [2, 1], [3, 2], [5, 3]]], [["002123", "111430", "222320", "330410", "443414", ""], [[1, 5], [0, 1], [2, 5], [0, 2], [3, 5], [3, 0], [4, 3], [0, 4], [4, 0], [3, 4], [5, 3], [4, 5], [1, 4], [1, 5], [0, 1], [2, 0], [2, 4], [0, 2], [3, 0], [4, 3], [5, 4]]], [["003131", "113114", "224023", "330220", "444402", ""], [[3, 5], [4, 3], [5, 4], [3, 5], [4, 3], [1, 4], [0, 1], [2, 0], [2, 5], [2, 3], [2, 4], [5, 2], [1, 5], [0, 1], [0, 5], [0, 1], [3, 0], [1, 3], [5, 1]]]];
+const $=id=>document.getElementById(id),colors=['#ffad09','#2699ed','#ea4984','#26ad72','#9555df','#e3c18e'];
+function flower(i){
+ const n=[9,6,5,4,8][i],c=colors[i];
+ return '<svg viewBox="0 0 100 100" aria-hidden="true">'+Array.from({length:n},(_,k)=>'<g transform="rotate('+360*k/n+' 50 50)"><ellipse cx="50" cy="27" rx="'+(11+9-n)+'" ry="24" fill="'+c+'" stroke="#0002" stroke-width="2"/><ellipse cx="46" cy="14" rx="5" ry="8" fill="#fff5"/></g>').join('')+'<circle cx="50" cy="50" r="17" fill="'+(i==0?'#87411b':'#ffce46')+'" stroke="#fff6" stroke-width="3"/><circle cx="45" cy="44" r="5" fill="#fff7"/></svg>'
+}
+let id=0,s,h,historyList=[],pick=-1,route=[];
+const key='virag-demo1';
+function move(a,i,j){
+ let x=a[i],y=a[j];if(!x||i===j||y.length===h||y&&y.at(-1)!==x.at(-1))return;
+ let m=1;while(m<h-y.length&&x.at(-m-1)===x.at(-1))m++;
+ let b=a.slice();b[i]=x.slice(0,-m);b[j]+=x.slice(-m);return b
+}
+function start(v,old=[]){
+ id=v;pick=-1;s=puzzles[id][0];h=s[0].length;route=[s];
+ for(let [i,j] of puzzles[id][1])route.push(move(route.at(-1),i,j));
+ historyList=old.length?old:[s];s=historyList.at(-1);
+ $('difficulty').selectedIndex=Math.floor(id/8);$('level').selectedIndex=id%8;draw()
+}
+const done=i=>s[i]===String(i).repeat(h);
+function draw(note='',target=-1){
+ try{localStorage.setItem(key,JSON.stringify([id,historyList]))}catch{}
+ let n=s.length-1,count=s.filter((_,i)=>done(i)).length;
+ $('score').textContent=count+'/'+n+' kész';
+ $('shelf').innerHTML=s.slice(0,n).map((_,i)=>done(i)?flower(i):'<span style="color:#c5ab7c;font-size:28px">✿</span>').join('');
+ $('board').style.setProperty('--h',h);
+ $('board').innerHTML=s.map((x,i)=>'<button aria-label="'+(i+1)+'. füzér" class="rope '+(i===pick?'picked':i===target?'target':'')+'"><span class="pot" style="--c:'+colors[i===n?5:i]+'">'+(i===n?'+':done(i)?'✓':flower(i))+'</span>'+[...x].map(flower).join('')+'</button>').join('');
+ Array.from($('board').children).forEach((el,i)=>el.onclick=()=>tap(i));
+ $('undo').disabled=historyList.length<2;
+ $('msg').textContent=note||(pick<0?'Koppints egy füzérre az alsó virágok kijelöléséhez.':'Tedd üres szálra vagy azonos virág alá.');
+ if(count===n)modal('Minden cserép kivirágzott!',historyList.length-1+' lépésből sikerült.',id===23?'Első pálya':'Következő pálya',()=>start((id+1)%24))
+}
+function tap(i){
+ if(pick===i){pick=-1;return draw()}
+ if(pick<0){if(s[i]&&!done(i))pick=i;return draw()}
+ let b=move(s,pick,i);
+ if(!b)return draw('Ide nem fér vagy más a virág. A kijelölést újabb koppintással törölheted.');
+ s=b;historyList.push(s);pick=-1;draw()
+}
+function modal(t,d,label,fn){
+ $('title').textContent=t;$('desc').textContent=d;$('ok').textContent=label;$('ok').onclick=()=>{$('popup').close();fn?.()};$('popup').oncancel=e=>e.preventDefault();$('popup').showModal()
+}
+$('help').onclick=()=>modal('Hogyan játssz?','Minden cserép alá a rajta látható virágokat gyűjtsd. Koppints két füzérre egymás után. Az alsó egyforma virágok együtt mozognak, amennyi elfér. A + jelű szálat átmenetileg használhatod. Egy szálra '+h+' virág fér.','Értem');
+$('undo').onclick=()=>{if(historyList.length>1)historyList.pop();s=historyList.at(-1);pick=-1;draw()};
+$('hint').onclick=()=>{
+ let k=route.findIndex(a=>String(a)===String(s));pick=-1;
+ if(k<0)return draw('A biztos megoldáshoz lépj egyet vissza, majd kérj újra tippet.');
+ let [i,j]=puzzles[id][1][k];pick=i;draw('A kijelölt virágokat tedd a szaggatott keretű szálra.',j)
+};
+$('level').innerHTML=Array.from({length:8},(_,i)=>'<option>'+(i+1)+'. pálya</option>').join('');
+$('level').onchange=()=>start($('difficulty').selectedIndex*8+$('level').selectedIndex);
+$('difficulty').onchange=()=>start($('difficulty').selectedIndex*8);
+$('reset').onclick=()=>start(id);
+try{start(...JSON.parse(localStorage.getItem(key)))}catch{start(0)}
+</script></html>
