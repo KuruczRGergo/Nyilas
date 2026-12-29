@@ -273,10 +273,10 @@ function track(e){
  if(!drag||drag.pointer!==e.pointerId)return;
  const bounds=board.getBoundingClientRect();
  const dx=Math.max(bounds.left-drag.left,Math.min(bounds.right-drag.right,e.clientX-drag.x));
- const dy=Math.max(bounds.top+56-drag.top,Math.min(bounds.bottom-drag.bottom,e.clientY-drag.y));
- const lift=Math.max(bounds.top+54-drag.top,dy-32);
- drag.nodes.forEach(el=>el.style.transform='translate('+dx+'px,'+lift+'px) scale(1.08)');
- const r=board.getBoundingClientRect();
+ // Clamp the whole group to the first and last flower cells, without a vertical lift.
+ const dy=Math.max(drag.firstTop-drag.top,Math.min(drag.lastBottom-drag.bottom,e.clientY-drag.y));
+ drag.nodes.forEach(el=>el.style.transform='translate('+dx+'px,'+dy+'px)');
+ const r=bounds;
  drag.j=-1;
  if(e.clientY>=r.top-15&&e.clientY<=r.bottom+15&&e.clientX>=r.left&&e.clientX<=r.right){
   let best=Infinity;
@@ -296,12 +296,15 @@ board.onpointerdown=e=>{
  if(index<0)index=x.length-1;
  if(el.children[index+1].querySelector('text')){ $('msg').textContent=tr('A kérdőjeles virágot előbb fedd fel!','Reveal this flower first.');return }
 
+ clearTimeout(draw.timer);$('msg').textContent='';
  const size=x.length-index;
  const nodes=Array.from(el.children).slice(index+1,x.length+1).map(svg=>{
   const g=ghost(svg.getBoundingClientRect(),svg.outerHTML);svg.classList.add('moving');return g
  });
  const top=nodes[0].getBoundingClientRect(),bottom=last(nodes).getBoundingClientRect();
- drag={size,top:top.top,bottom:bottom.bottom,left:top.left,right:top.right,pointer:e.pointerId,x:e.clientX,y:e.clientY,i,nodes};
+ const firstTop=tiles[0].getBoundingClientRect().top;
+ const lastBottom=el.getBoundingClientRect().bottom;
+ drag={size,firstTop,lastBottom,top:top.top,bottom:bottom.bottom,left:top.left,right:top.right,pointer:e.pointerId,x:e.clientX,y:e.clientY,i,nodes};
  if(id<8)Array.from(board.children).forEach((t,j)=>t.classList.toggle('target',!!advance(a,i,j,size)));
  track(e)
 };
